@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "IronTale",
+    "slug": "irontale",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "scheme": "irontale",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.itay1579.irontale"
+    },
+    "android": {
+      "package": "com.itay1579.irontale"
+    },
+    "plugins": [
+      "expo-secure-store"
+    ]
+  }
+}
