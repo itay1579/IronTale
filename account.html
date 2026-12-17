@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#10131d">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-ONiYJVTBZoVNOXH/lNHaURN7pnDtxnT8HuyfSdY2RMo=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1; style-src 'unsafe-inline'; connect-src https://vwruwcxjjjfeaaiydxuy.supabase.co; img-src data:; font-src 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-C+cRIxwTbZ3eBqufIqqbnf5H/TyHVD4RGBpoo6QkxV4=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1 https://itay1579.github.io/IronTale/wellness.js; style-src 'unsafe-inline'; connect-src https://vwruwcxjjjfeaaiydxuy.supabase.co; img-src data:; font-src 'none'; object-src 'none'">
 <title>IronTale — Adventurer's Hall</title>
 <style>
 :root{color-scheme:dark;--base:#0d1018;--card:#171c28;--card2:#202635;--edge:#333c50;--text:#f6f0e8;--muted:#aab5c8;--gold:#f5c47b;--green:#9ae4be;--red:#ff9c99}
@@ -182,6 +182,7 @@ footer{max-width:1100px;margin:auto;padding:0 24px 36px;color:var(--muted);font-
 <div class="metric"><small>Campaign time</small><strong id="heroTime"></strong></div>
 </div>
 </div>
+<div id="wellnessUnavailable" class="callout" role="status" style="margin-bottom:18px" hidden>Recovery settings could not load. Exercise is optional. Refresh your character to retry.</div>
 <div class="columns">
 <section class="panel"><h2>Attributes</h2><div id="heroStats" class="stat-grid"></div><p class="small" style="margin-top:12px">Attribute XP is saved separately from your character level.</p></section>
 <section class="panel"><h2>Resources</h2><div id="resources" class="resource"></div></section>
@@ -198,6 +199,7 @@ footer{max-width:1100px;margin:auto;padding:0 24px 36px;color:var(--muted);font-
 <footer>IronTale · Private prototype · Character data stored in Supabase, separate from the local story demo.</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
+<script src="./wellness.js"></script>
 <script>
 'use strict';
 const PROJECT_URL = 'https://vwruwcxjjjfeaaiydxuy.supabase.co';
@@ -237,7 +239,26 @@ function notice(id, message = '', kind = '') {
   node.textContent = message;
   node.className = 'status' + (kind ? ' '+kind : '');
 }
+function clearWellness() {
+  byId('wellnessUnavailable').hidden = true;
+  try { window.IronTaleWellness?.clear(); }
+  catch(error) { console.warn('Recovery panel could not be cleared.'); }
+}
+function mountWellness() {
+  const owner = activeUser?.id, ticket = generation;
+  if (!owner || recoveryMode) return;
+  const unavailable = () => {
+    if (activeUser?.id === owner && generation === ticket && !recoveryMode) {
+      byId('wellnessUnavailable').hidden = false;
+    }
+  };
+  try {
+    if (typeof window.IronTaleWellness?.mount !== 'function') throw new Error('Recovery module unavailable.');
+    Promise.resolve(window.IronTaleWellness.mount(db,owner)).catch(unavailable);
+  } catch(error) { unavailable(); }
+}
 function show(screen) {
+  if (screen !== 'dashboard') clearWellness();
   for (const s of screens) byId(s).hidden = s !== screen;
   byId('logout').hidden = !activeUser;
 }
@@ -246,6 +267,7 @@ function safeError(error) {
   return 'Something went wrong. Please try again.';
 }
 function clearPrivate() {
+  clearWellness();
   for(const id of ['heroName','heroMeta','heroLevel','heroXp','heroGold','heroTime','heroStats','resources','spellList','progressList']) {
     byId(id).replaceChildren();
   }
@@ -363,6 +385,7 @@ function displayCharacter(hero, attrs, resources, spells, progression) {
   renderStats('heroStats',attributes.map(a=>({value:attrs[a],xp:attrs[a+'_xp']})),true);
   renderResources(resources); renderSpells(spells); renderProgress(progression);
   show('dashboard');
+  mountWellness();
 }
 function assertResult(result) {
   if (result.error) throw result.error;
