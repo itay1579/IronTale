@@ -114,8 +114,14 @@
       <section class="panel"><h2>Recent verified progression</h2><div id="progressList" class="stack"></div><p class="small extra">Only recorded server progression appears here. The story demo is separate.</p></section>
     </section>
     <section id="page-skills" class="page stack" aria-label="Spellbook" hidden>
+      <section class="panel">
+        <h2>Skill progression</h2>
+        <div id="skillPointSummary" class="stack"></div>
+        <div id="skillStatus" class="status extra" role="status" aria-live="polite"></div>
+        <div id="skillConfirmation" class="callout stack" hidden></div>
+      </section>
       <section class="panel"><h2>Learned abilities</h2><div id="spellList" class="stack"></div></section>
-      <section class="panel"><h2>Ability library</h2><div id="skillPointSummary" class="small"></div><div class="extra"><label for="abilitySearch">Search abilities</label><input id="abilitySearch" type="search" placeholder="Name, category or path" maxlength="100"></div><div id="abilityLibrary" class="stack extra"></div></section>
+      <section class="panel"><h2>Ability library</h2><div class="extra"><label for="abilitySearch">Search unlearned abilities</label><input id="abilitySearch" type="search" placeholder="Name, category or path" maxlength="100"></div><div id="abilityLibrary" class="stack extra"></div></section>
     </section>
     <section id="page-training" class="page stack" aria-label="Training" hidden>
       <div id="wellnessUnavailable" class="callout" role="status" hidden>Recovery settings could not load. Exercise is optional. Refresh your character to retry.</div>
@@ -140,7 +146,7 @@
 <section id="failed" class="panel" hidden><h2>Connection interrupted</h2><p id="failedText" class="muted"></p><button id="retryBtn" type="button" class="primary" style="margin-top:16px">Try again</button></section>
 <noscript><p class="status error">IronTale needs JavaScript to sign in and load characters.</p></noscript>
 </main>
-<footer>IronTale · Web preview · Character data and local stories remain separate.</footer>
+<footer>IronTale · Web v0.8.1 · Character data and local stories remain separate.</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
 <script src="./wellness.js"></script>

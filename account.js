@@ -184,7 +184,7 @@ function displayCharacter(hero, attrs, resources, spells, progression) {
   renderResources(resources); renderSpells(spells); renderProgress(progression);
   show('dashboard');
   mountWellness();
-  window.IronTalePanels.mount(db,hero,activeUser.id);
+  window.IronTalePanels.mount(db,hero,activeUser.id,loadCharacter);
 }
 function assertResult(result) {
   if (result.error) throw result.error;
