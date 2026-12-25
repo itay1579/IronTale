@@ -135,3 +135,23 @@ a.button.primary{background:var(--gold);color:#291e10;border-color:var(--gold)}
 .landing-grid a{display:inline-block;margin-top:18px}
 @media(max-width:850px){.workspace{grid-template-columns:1fr}.sidebar{position:static;display:flex;flex-wrap:wrap;gap:5px}.sidebar button{flex:1 1 125px;text-align:center}.sidebar #refreshBtn{margin:0;border-top:0}.landing-grid{grid-template-columns:1fr}.hero-landing{min-height:0}}
 @media(max-width:520px){nav .links{gap:8px}.metrics{grid-template-columns:1fr 1fr;gap:10px}.metric:last-child{grid-column:1/-1}.headline{padding:18px}.sidebar button{flex-basis:103px;font-size:13px;padding:9px 7px}.details-grid{grid-template-columns:1fr}.stat-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+/* Step 18C — server-backed tactical arena */
+.arena-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+.arena-field,.arena-combatants{min-width:0}
+.arena-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:1px;padding:3px;background:#0b1018;border:1px solid var(--edge);border-radius:8px}
+.arena-grid .arena-tile{display:flex;align-items:center;justify-content:center;aspect-ratio:1;min-height:0;min-width:0;padding:0;border-radius:2px;border:1px solid #2a3649;background:#182231;color:#d8e4f8;font-weight:700;font-size:clamp(9px,1.4vw,14px);overflow:hidden;line-height:1}
+.arena-grid .arena-tile:disabled{opacity:1;cursor:default}
+.arena-grid .wall{background:#505969;color:#bfc9d5}
+.arena-grid .reachable{background:#29483e;border-color:#3f6857;color:#b8ebcd}
+.arena-grid .path{background:#6b5130;border-color:#c79b56;color:#fff3cf}
+.arena-grid .player{background:#216e50;color:white}
+.arena-grid .enemy{background:#713b44;color:white}
+.arena-grid .target{box-shadow:inset 0 0 0 2px #ff9c99}
+.arena-grid .destination{box-shadow:inset 0 0 0 2px var(--gold)}
+.arena-grid .arena-tile:not(:disabled):hover{border-color:var(--gold);filter:brightness(1.2)}
+.arena-grid .arena-tile:focus-visible{position:relative;z-index:1;outline-offset:0}
+.arena-actor{display:grid;gap:6px}
+.arena-actor .bar-row{grid-template-columns:26px minmax(0,1fr) max-content;font-size:12px;gap:5px}
+.arena-tabs button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:#352c20}
+@media(max-width:950px){.arena-layout{grid-template-columns:minmax(0,1fr)}.arena-grid{max-width:540px}}

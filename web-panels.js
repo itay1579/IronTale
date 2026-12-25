@@ -67,7 +67,7 @@ window.IronTalePanels = (() => {
   function clear(resetPage=false) {
     epoch++; session=null; requested=new Set(); cache={}; requestKeys={};
     skillBusy=false; skillBlocked=false; clearConfirmation(); skillStatus();
-    clearStudyView();lockNav(false);
+    clearStudyView();resetArena();lockNav(false);
     if(resetPage){skillFeedback=null;studyFeedback=null;}
     for(const id of ids) set(id);
     for(const id of ['abilitySearch','activitySearch','studySearch']) $(id).value='';
@@ -75,8 +75,9 @@ window.IronTalePanels = (() => {
   }
   function choose(page,load=true) {
     if(!['hero','skills','training','study','adventure'].includes(page)) return;
-    if((skillBusy||studyBusy)&&page!==currentPage)return;
+    if((skillBusy||studyBusy||arenaBusy)&&page!==currentPage)return;
     if(currentPage==='skills'&&page!=='skills'&&!skillBusy)clearConfirmation();
+    if(currentPage==='adventure'&&page!=='adventure'){arenaSeq++;arenaPlanSeq++;arenaReading=false;arenaPlanning=false;arenaPreview=null;arenaSelected=null;arenaConfirm=null;}
     currentPage=page;
     document.querySelectorAll('.page-button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.page===page)));
     document.querySelectorAll('.workspace-content > .page').forEach(p=>p.hidden=p.id!=='page-'+page);
@@ -143,7 +144,7 @@ window.IronTalePanels = (() => {
       request('sync','get_irontale_fitness_sync_status',[],validSync,()=>{if(cache.providers)renderProviders(cache.providers);});
     }
     if(page==='study') request('study','get_irontale_study',['studyStatus','studyLessons','studyHistory'],validStudy,renderStudy);
-    if(page==='adventure') request('arena','get_irontale_arena',['arenaStatus'],validArena,renderArena);
+    if(page==='adventure') loadArena();
   }
   function validAttributeProgress(v) {
     return v&&v.threshold===100&&Array.isArray(v.attributes)&&v.attributes.length===5&&
@@ -515,10 +516,339 @@ window.IronTalePanels = (() => {
       if(currentPage==='study'&&valid())loadPage('study');
     }
   }
-  function validArena(v) {return v&&v.version===12&&typeof v.enabled==='boolean'&&Array.isArray(v.templates)&&v.templates.length<=100&&v.templates.every(t=>t&&isText(t.name)&&['training','quest'].includes(t.lane)&&typeof t.unlocked==='boolean'&&typeof t.eligible==='boolean');}
-  function renderArena(v) {
-    set('arenaStatus',entry(v.enabled?'Server Arena enabled':'Arena disabled on server',v.battle?'An existing battle was returned by the server. This release cannot submit combat actions.':'No active battle returned.'),
-      ...v.templates.map(t=>entry(t.name,(t.lane==='training'?'Training':'Quest')+' · '+(!t.unlocked?'Locked':t.eligible?'Reward eligibility reported':'Practice only'))));
+  // Cloud Arena 012. All battle outcomes, legal options and rewards are server data.
+  const arenaPools=['hp','ap','mp','pp','sp'];
+  const arenaKinds=['physical','arcane','heal','guard','focus','recover','wait'];
+  const arenaOutcomes={active:'Your turn',victory:'Victory',defeat:'Defeat',surrender:'Surrendered',stalemate:'Round limit reached'};
+  const arenaMemory=new Map();
+  let arenaCatalog=null,arenaBattle=null,arenaPreview=null,arenaSelected=null,arenaConfirm=null;
+  let arenaPosition=null,arenaGroup='Basic attack',arenaSub='Offensive',arenaBusy=false,arenaReading=false,arenaPlanning=false,arenaBlocked=false,arenaSeq=0,arenaPlanSeq=0,arenaNotice='';
+  const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+  const isTile=v=>natural(v)&&v<144;
+  const percent=v=>natural(v)&&v<=100;
+  const coord=p=>String.fromCharCode(65+p%12)+(Math.floor(p/12)+1);
+  const actorIndex=(i,b)=>natural(i)&&i<b.actors.length;
+  const validPath=(p,from,to)=>Array.isArray(p)&&p.length>=1&&p.length<=7&&p.every(isTile)&&p[0]===from&&p[p.length-1]===to&&new Set(p).size===p.length&&p.every((x,i)=>i===0||Math.abs(x%12-p[i-1]%12)+Math.abs(Math.floor(x/12)-Math.floor(p[i-1]/12))===1);
+  function validArenaBattle(b) {
+    if(!(object(b)&&b.version===12&&studyId(b.id)&&isCode(b.template)&&natural(b.revision)&&b.revision<=32&&own(arenaOutcomes,b.status)&&typeof b.practice==='boolean'&&typeof b.eligible==='boolean'&&natural(b.round)&&b.round>=1&&b.round<=30&&
+      Array.isArray(b.actors)&&b.actors.length>=2&&b.actors.length<=8&&b.actors.every((a,i)=>object(a)&&isText(a.name)&&a.team===(i===0?0:1)&&isTile(a.pos)&&natural(a.turn)&&object(a.fx)&&arenaPools.every(k=>natural(a[k])&&natural(a['max_'+k])&&a[k]<=a['max_'+k]&&a['max_'+k]>0))&&object(b.actors[0].skills)&&object(b.actors[0].cooldowns)&&Array.isArray(b.walls)&&b.walls.every(isTile)&&Array.isArray(b.order)&&b.order.length===b.actors.length&&new Set(b.order).size===b.order.length&&b.order.every(i=>actorIndex(i,b))&&object(b.paths)&&Object.keys(b.paths).length<=144&&Array.isArray(b.log)&&b.log.length<=16))return false;
+    if(b.log.some(l=>!object(l)||!natural(l.round)||!actorIndex(l.actor,b)||!isText(l.name)||!isText(l.action)||!Array.isArray(l.results)||l.results.length>8||l.results.some(r=>!object(r))))return false;
+    if(b.status==='active')return b.reward===null&&b.actors[0].hp>0&&own(b.paths,b.actors[0].pos)&&Object.entries(b.paths).every(([p,path])=>String(Number(p))===p&&isTile(Number(p))&&validPath(path,b.actors[0].pos,Number(p))&&path.every(x=>!b.walls.includes(x)));
+    const r=b.reward;
+    return object(r)&&natural(r.xp)&&natural(r.levels)&&natural(r.elapsed_seconds)&&Array.isArray(r.mastery)&&r.mastery.length<=51&&r.mastery.every(m=>object(m)&&isCode(m.code)&&natural(m.xp)&&natural(m.uses))&&(!b.practice||(r.xp===0&&r.levels===0&&r.elapsed_seconds===0&&r.mastery.length===0));
+  }
+  function validArena(v) {
+    return object(v)&&v.version===12&&typeof v.enabled==='boolean'&&Array.isArray(v.templates)&&v.templates.length<=100&&new Set(v.templates.map(t=>t?.code)).size===v.templates.length&&v.templates.every(t=>object(t)&&isCode(t.code)&&isText(t.name)&&['training','quest'].includes(t.lane)&&natural(t.xp)&&(t.lane==='quest'?t.attribute===null:names.includes(t.attribute))&&typeof t.unlocked==='boolean'&&typeof t.eligible==='boolean')&&(v.battle===null||(validArenaBattle(v.battle)&&v.battle.status==='active'&&v.templates.some(t=>t.code===v.battle.template)));
+  }
+  function validArenaPreview(p,b,position) {
+    return object(p)&&p.revision===b.revision&&p.position===position&&validPath(p.path,b.actors[0].pos,position)&&JSON.stringify(p.path)===JSON.stringify(b.paths[position])&&Array.isArray(p.options)&&p.options.length<=512&&new Set(p.options.map(o=>o?.code+':'+o?.target)).size===p.options.length&&p.options.every(o=>{
+      if(!(object(o)&&isCode(o.code)&&own(b.actors[0].skills,o.code)&&isText(o.name)&&arenaKinds.includes(o.kind)&&natural(o.cost)&&(o.resource===null||arenaPools.slice(1).includes(o.resource))&&(o.cost===0||(o.resource&&o.cost<=b.actors[0][o.resource]))&&natural(o.range)&&natural(o.radius)&&isText(o.effect)&&actorIndex(o.target,b)&&b.actors[o.target].hp>0&&Array.isArray(o.targets)&&o.targets.length>=1&&o.targets.length<=3&&o.targets[0]===o.target&&new Set(o.targets).size===o.targets.length&&o.targets.every(i=>actorIndex(i,b)&&b.actors[i].hp>0)))return false;
+      const r=o.prediction;
+      if(o.kind==='physical'||o.kind==='arcane')return o.targets.every(i=>i>0)&&object(r)&&percent(r.hit)&&percent(r.crit)&&natural(r.normal)&&natural(r.critical);
+      if(o.kind==='heal')return o.target===0&&object(r)&&natural(r.heal);
+      return o.target===0&&r===null;
+    });
+  }
+  // Persist only opaque battle/request IDs and a command, scoped to account+character.
+  // A lost response never causes an automatic write. An explicit retry uses the SAME key.
+  function arenaStorageKey(){return 'irontale.arena.v12:'+session.userId+':'+session.hero.id;}
+  function validPending(p){
+    if(!object(p)||!studyId(p.key))return false;
+    if(p.kind==='start')return isCode(p.template)&&typeof p.practice==='boolean';
+    return p.kind==='turn'&&studyId(p.battle)&&natural(p.revision)&&p.revision<=32&&isTile(p.position)&&isCode(p.action)&&natural(p.target)&&p.target<8;
+  }
+  function arenaRecord(){
+    const key=arenaStorageKey();
+    let r=arenaMemory.get(key);
+    if(!r){try{r=JSON.parse(sessionStorage.getItem(key)||'null');}catch{}}
+    return {last:studyId(r?.last)?r.last:null,pending:validPending(r?.pending)?r.pending:null};
+  }
+  function saveArenaRecord(r){
+    const key=arenaStorageKey();arenaMemory.set(key,r);
+    try{sessionStorage.setItem(key,JSON.stringify(r));}catch{}
+  }
+  function arenaKey(){
+    if(typeof window.crypto?.randomUUID==='function')return window.crypto.randomUUID();
+    if(typeof window.crypto?.getRandomValues!=='function')throw Error('Secure random unavailable');
+    const a=window.crypto.getRandomValues(new Uint8Array(16));a[6]=(a[6]&15)|64;a[8]=(a[8]&63)|128;
+    const s=Array.from(a,n=>n.toString(16).padStart(2,'0')).join('');
+    return s.slice(0,8)+'-'+s.slice(8,12)+'-'+s.slice(12,16)+'-'+s.slice(16,20)+'-'+s.slice(20);
+  }
+  function resetArena(){
+    arenaSeq++;arenaPlanSeq++;arenaCatalog=null;arenaBattle=null;arenaPreview=null;arenaSelected=null;arenaConfirm=null;
+    arenaPosition=null;arenaGroup='Basic attack';arenaSub='Offensive';arenaBusy=false;arenaReading=false;arenaPlanning=false;arenaBlocked=false;arenaNotice='';
+  }
+  const arenaVisible=()=>valid()&&currentPage==='adventure';
+  const arenaIdle=()=>arenaVisible()&&!arenaBusy&&!arenaReading&&!skillBusy&&!studyBusy;
+  function arenaCanAct(){return arenaIdle()&&!arenaBlocked&&!!arenaCatalog&&!arenaRecord().pending;}
+  function arenaTemplate(code){return arenaCatalog?.templates.find(t=>t.code===code);}
+  function arenaButton(label,action,disabled=false,primary=false){
+    const b=skillButton(label,action,primary);b.disabled=disabled;return b;
+  }
+  async function arenaRpc(owner,rpc,args,still,timeout=16000){
+    let timer,expired=false;
+    try{
+      const request=async()=>{
+        const auth=await owner.db.auth.getSession();
+        if(expired||!still()||auth?.error||auth?.data?.session?.user?.id!==owner.userId)throw Error('Session changed');
+        const res=await owner.db.rpc(rpc,args);
+        if(res?.error)throw Error('Arena request failed');
+        return res?.data;
+      };
+      return await Promise.race([request(),new Promise((_,reject)=>{timer=setTimeout(()=>{expired=true;reject(Error('Timeout'));},timeout);})]);
+    }finally{clearTimeout(timer);}
+  }
+  function acceptArenaBattle(b){
+    arenaBattle=b;arenaPosition=b?.actors[0].pos??null;arenaPreview=null;arenaSelected=null;arenaConfirm=null;arenaPlanSeq++;arenaPlanning=false;
+  }
+  async function loadArena(){
+    if(!arenaIdle())return;
+    const owner=session,ticket=epoch,seq=++arenaSeq;
+    const still=()=>epoch===ticket&&session===owner&&arenaSeq===seq&&arenaVisible();
+    arenaReading=true;arenaBlocked=false;arenaNotice='Reading server Arena…';arenaPlanSeq++;arenaPlanning=false;arenaPreview=null;arenaSelected=null;arenaConfirm=null;renderArena();
+    try{
+      const v=await arenaRpc(owner,'get_irontale_arena',undefined,still);
+      if(!still())return;
+      if(!validArena(v))throw Error('Invalid catalog');
+      arenaCatalog=v;
+      let r=arenaRecord(),b=v.battle;
+      // get_arena returns ONLY an active battle; a remembered UUID retrieves a terminal receipt.
+      if(!b&&r.last){
+        b=await arenaRpc(owner,'get_irontale_battle',{p_battle:r.last},still);
+        if(!still())return;
+        if(!validArenaBattle(b)||b.id!==r.last||!arenaTemplate(b.template))throw Error('Invalid saved battle');
+      }
+      if(r.pending?.kind==='turn'&&b&&b.id!==r.pending.battle){
+        const previous=await arenaRpc(owner,'get_irontale_battle',{p_battle:r.pending.battle},still);
+        if(!still())return;
+        if(!validArenaBattle(previous)||previous.id!==r.pending.battle||previous.status==='active')throw Error('Unconfirmed previous battle');
+        r.pending=null;
+      }
+      if(r.pending?.kind==='start'&&v.battle){
+        // An active owner battle exists, so recover it rather than issuing another start.
+        r.pending=null;
+        arenaNotice='Resumed the server’s active battle.';
+      }else if(r.pending?.kind==='turn'&&b?.id===r.pending.battle&&(b.revision>r.pending.revision||b.status!=='active')){
+        r.pending=null;arenaNotice='Recovered the saved server battle.';
+      }else arenaNotice='';
+      if(b)r.last=b.id;
+      saveArenaRecord(r);acceptArenaBattle(b);
+      if(r.pending)arenaNotice='Previous request was not confirmed. Check the saved state below. You can explicitly retry the original request with its existing key; nothing is retried automatically.';
+    }catch{
+      if(still()){arenaCatalog=null;acceptArenaBattle(null);arenaBlocked=true;arenaNotice='Cloud Arena unavailable. Refresh Arena to retry. The database migration or activation may still be pending.';}
+    }finally{
+      if(still()){arenaReading=false;renderArena();if(arenaBattle?.status==='active'&&arenaCatalog.enabled&&arenaCanAct())planArena(arenaPosition);}
+      else if(epoch===ticket&&session===owner&&arenaSeq===seq)arenaReading=false;
+    }
+  }
+  async function planArena(position){
+    if(!arenaCanAct()||!arenaCatalog.enabled||arenaBattle?.status!=='active'||!own(arenaBattle.paths,position))return;
+    const owner=session,b=arenaBattle,ticket=epoch,seq=++arenaPlanSeq;
+    const still=()=>epoch===ticket&&session===owner&&arenaBattle===b&&seq===arenaPlanSeq&&arenaVisible();
+    arenaPosition=position;arenaPlanning=true;arenaPreview=null;arenaSelected=null;arenaConfirm=null;arenaNotice='Checking legal actions…';renderArena();
+    try{
+      const p=await arenaRpc(owner,'preview_irontale_battle',{p_battle:b.id,p_revision:b.revision,p_position:position},still);
+      if(!still())return;
+      if(!validArenaPreview(p,b,position))throw Error('Invalid preview');
+      arenaPreview=p;arenaNotice='';
+    }catch{
+      if(still()){arenaBlocked=true;arenaNotice='Cannot confirm current legal actions. Refresh Arena before continuing.';}
+    }finally{if(still()){arenaPlanning=false;renderArena();}}
+  }
+  function pickArenaStart(t,practice){
+    if(!arenaCanAct()||arenaBattle||!arenaCatalog.enabled||arenaTemplate(t.code)!==t||!t.unlocked||(!practice&&!t.eligible))return;
+    arenaConfirm={kind:'start',template:t.code,practice};renderArena();
+  }
+  function pickArenaOption(o){
+    if(!arenaCanAct()||!arenaCatalog.enabled||arenaPlanning||!arenaPreview?.options.includes(o))return;
+    arenaSelected=o;arenaConfirm={kind:'turn',battle:arenaBattle.id,revision:arenaBattle.revision,position:arenaPosition,action:o.code,target:o.target};renderArena();
+  }
+  function pickArenaSurrender(){
+    if(!arenaCanAct()||arenaBattle?.status!=='active')return;
+    arenaPlanSeq++;arenaPlanning=false;arenaSelected=null;arenaConfirm={kind:'turn',battle:arenaBattle.id,revision:arenaBattle.revision,position:arenaBattle.actors[0].pos,action:'surrender',target:0};renderArena();
+  }
+  async function confirmArena(c,retry=false){
+    if(!arenaIdle()||arenaBlocked||!arenaCatalog||(!retry&&(!arenaCanAct()||arenaConfirm!==c)))return;
+    const r=arenaRecord();
+    if(retry&&(!r.pending||JSON.stringify(c)!==JSON.stringify(r.pending)))return;
+    if(c.kind==='start'){
+      const t=arenaTemplate(c.template);
+      if(!arenaCatalog.enabled||arenaBattle||!t||!t.unlocked||(!retry&&!c.practice&&!t.eligible))return;
+    }else{
+      if(arenaBattle?.id!==c.battle||arenaBattle.status!=='active'||arenaBattle.revision!==c.revision||(!arenaCatalog.enabled&&c.action!=='surrender'))return;
+      if(!retry&&c.action!=='surrender'&&(!arenaSelected||arenaPlanning||arenaPreview?.revision!==c.revision||arenaPreview.position!==c.position||arenaSelected.code!==c.action||arenaSelected.target!==c.target))return;
+    }
+    let p;
+    try{p=retry?c:{...c,key:arenaKey()};}catch{arenaNotice='Secure request keys unavailable. Use HTTPS or localhost.';renderArena();return;}
+    const owner=session,ticket=epoch,still=()=>epoch===ticket&&session===owner&&arenaVisible();
+    saveArenaRecord({...r,last:p.kind==='turn'?p.battle:r.last,pending:p});
+    arenaBusy=true;arenaPlanSeq++;arenaPlanning=false;arenaPreview=null;arenaSelected=null;arenaConfirm=null;lockNav(true);arenaNotice='Waiting for server confirmation…';renderArena();
+    try{
+      const args=p.kind==='start'?{p_template:p.template,p_practice:p.practice,p_key:p.key}:{p_battle:p.battle,p_revision:p.revision,p_position:p.position,p_action:p.action,p_target:p.target,p_key:p.key};
+      const b=await arenaRpc(owner,p.kind==='start'?'start_irontale_battle':'take_irontale_turn',args,still,20000);
+      if(!still())return;
+      if(!validArenaBattle(b)||!arenaTemplate(b.template)||(p.kind==='start'?(b.template!==p.template||b.practice!==p.practice||b.revision!==0):(b.id!==p.battle||b.revision!==p.revision+1||b.practice!==arenaBattle.practice)))throw Error('Unconfirmed battle');
+      // A replay may return an older receipt. Remember its ID, then read the current revision.
+      saveArenaRecord({last:b.id,pending:null});
+      acceptArenaBattle(b);
+      if(b.status!=='active'&&typeof owner.refresh==='function'){
+        await owner.refresh();return;
+      }
+      arenaBusy=false;lockNav(false);
+      await loadArena();
+    }catch{
+      if(still()){arenaBlocked=true;arenaNotice='Request not confirmed. Refresh Arena to recover server state before any further action. No automatic retry.';}
+    }finally{if(still()){arenaBusy=false;lockNav(false);renderArena();}}
+  }
+  function arenaCategory(o){
+    if(o.code==='recover'||o.kind==='heal')return 'Recovery';
+    if(o.kind==='guard')return 'Defensive';
+    if(o.kind==='focus')return 'Support';
+    return 'Offensive';
+  }
+  function arenaActorCard(a,i){
+    const n=node('div',null,'arena-actor entry');
+    n.append(node('strong',(i===0?'You':('E'+i))+' · '+a.name+(a.hp===0?' · Defeated':'')));
+    for(const k of arenaPools){
+      const line=node('div',null,'bar-row'),bar=node('div',null,'bar'),fill=node('i');
+      fill.style.width=(100*a[k]/a['max_'+k])+'%';if(k==='hp')fill.style.background=i===0?'var(--green)':'var(--red)';
+      bar.append(fill);line.append(node('span',k.toUpperCase()),bar,node('span',a[k]+' / '+a['max_'+k]));n.append(line);
+    }
+    const effects=Object.entries(a.fx).map(([k,v])=>prettify(k)+(object(v)&&Number.isFinite(v.value)?' ('+v.value+')':''));
+    if(effects.length)n.append(msg('Effects: '+effects.join(' · ')));
+    if(i===0){
+      const cds=Object.entries(a.cooldowns).filter(([k,v])=>natural(v)&&v>a.turn).map(([k,v])=>(a.skills[k]?.name||prettify(k))+': '+(v-a.turn)+' turn(s)');
+      if(cds.length)n.append(msg('Cooldowns: '+cds.join(' · ')));
+    }
+    return n;
+  }
+  function arenaGrid(b){
+    const grid=node('div',null,'arena-grid');grid.setAttribute('aria-label','12 by 12 tactical battlefield');
+    const path=new Set(arenaPreview?.path||b.paths[arenaPosition]||[]);
+    const targets=new Set((arenaSelected?.targets||[]).map(i=>b.actors[i].pos));
+    // AoE outlines highlight only the actual targets from the server preview (not predicted damage).
+    for(let p=0;p<144;p++){
+      const index=b.actors.findIndex(a=>a.hp>0&&a.pos===p),wall=b.walls.includes(p),can=own(b.paths,p);
+      const label=coord(p)+(index>=0?' · '+b.actors[index].name:wall?' · Wall':can?' · Reachable':'');
+      const tile=arenaButton(index===0?'Y':index>0?'E'+index:wall?'■':can?'·':'',()=>planArena(p),!can||!arenaCanAct()||!arenaCatalog.enabled||b.status!=='active');
+      tile.className=['arena-tile',wall?'wall':'',can?'reachable':'',path.has(p)?'path':'',index===0?'player':index>0?'enemy':'',targets.has(p)?'target':'',arenaPosition===p?'destination':''].filter(Boolean).join(' ');
+      tile.setAttribute('aria-label',label);tile.setAttribute('title',label);tile.setAttribute('aria-pressed',String(arenaPosition===p));grid.append(tile);
+    }
+    return grid;
+  }
+  function arenaLog(b){
+    const rows=b.log.slice().reverse().map(l=>{
+      const parts=[];
+      for(const r of l.results){
+        if(isText(r.name)&&typeof r.hit==='boolean'&&natural(r.hp)&&natural(r.hp_loss)){
+          parts.push(r.name+': '+(r.hit?(r.critical?'Critical · ':'')+r.hp_loss+' HP lost'+(natural(r.shield_absorbed)&&r.shield_absorbed?' · shield absorbed '+r.shield_absorbed:''):'Miss')+' · '+r.hp+' HP left'+(natural(r.hit_roll)&&percent(r.hit_chance)?' · roll '+r.hit_roll+' / '+r.hit_chance+'%':''));
+        }else if(isText(r.name)&&natural(r.heal)&&natural(r.hp))parts.push(r.name+': +'+r.heal+' HP · '+r.hp+' HP left');
+        else if(arenaPools.includes(r.resource)&&natural(r.restored)&&natural(r.current))parts.push(r.resource.toUpperCase()+': +'+r.restored+' · '+r.current+' remaining');
+      }
+      if(Array.isArray(l.path)&&l.path.every(isTile)&&l.path.length>1)parts.unshift('Move '+l.path.map(coord).join(' → '));
+      if(arenaPools.includes(l.resource)&&natural(l.cost)&&l.cost>0)parts.unshift(l.cost+' '+l.resource.toUpperCase()+' spent'+(natural(l.remaining)?' · '+l.remaining+' remaining':''));
+      return entry('Round '+l.round+' · '+l.name+' · '+l.action,...parts);
+    });
+    const n=detail('Recent combat log · '+rows.length,...rows);n.open=true;return n;
+  }
+  function arenaOption(o,b){
+    const p=o.prediction,a=b.actors[0],lines=[o.cost?o.cost+' / '+a[o.resource]+' '+o.resource.toUpperCase():'No energy cost'];
+    if(p?.hit!==undefined)lines.push('Hit '+p.hit+'% · Critical '+p.crit+'% on hit',p.normal+' normal / '+p.critical+' critical damage before shields (primary target)');
+    if(p?.heal!==undefined)lines.push('Restore '+p.heal+' HP');
+    if(o.radius)lines.push('Area radius '+o.radius+' tiles · '+o.targets.map(i=>b.actors[i].name).join(', '));
+    if(o.effect)lines.push('Effect: '+prettify(o.effect));
+    if(o.code==='recover')lines.push('Restore energy; consumes your turn.');
+    const card=entry(o.name+(o.target>0?' → E'+o.target+' '+b.actors[o.target].name:''),...lines);
+    card.append(arenaButton(arenaSelected===o?'Selected':'Select '+o.name,()=>pickArenaOption(o),!arenaCanAct()||!arenaCatalog.enabled||arenaPlanning,arenaSelected===o));
+    return card;
+  }
+  function renderArena(){
+    const parts=[];
+    if(arenaNotice){const notice=node('p',arenaNotice,'status'+(arenaBlocked?' error':''));notice.setAttribute('role','status');parts.push(notice);}
+    if(!arenaCatalog){
+      if(!arenaReading)parts.push(arenaButton('Refresh Arena',loadArena,!arenaIdle()));
+      set('arenaStatus',...parts);return;
+    }
+    const r=arenaRecord(),b=arenaBattle,can=arenaCanAct(),enabled=arenaCatalog.enabled;
+    parts.push(node('p',enabled?'Arena enabled on server':'Arena disabled on server','small'));
+    parts.push(arenaButton('Refresh Arena',loadArena,!arenaIdle()));
+    if(!enabled)parts.push(msg('Combat starts and turns are unavailable until server activation. Existing battles may be reviewed or surrendered.'));
+    if(r.pending){
+      const p=r.pending;
+      const canRetry=!arenaBlocked&&arenaIdle()&&(p.kind==='start'?enabled&&!b&&arenaTemplate(p.template)?.unlocked:b?.status==='active'&&b.id===p.battle&&b.revision===p.revision&&(enabled||p.action==='surrender'));
+      parts.push(entry('Unconfirmed request',p.kind==='start'?'Start '+(arenaTemplate(p.template)?.name||p.template)+(p.practice?' · Practice':' · Official challenge'):'Turn '+p.revision+' · '+prettify(p.action)+' · '+coord(p.position),
+        msg('Retrying may carry out the original request if it was not saved. It uses the same request key.'),
+        arenaButton('Retry original request',()=>confirmArena(p,true),!canRetry,true)));
+    }
+    if(!b){
+      for(const lane of ['quest','training']){
+        parts.push(node('h3',lane==='quest'?'Adventure challenges':'Combat training'));
+        for(const t of arenaCatalog.templates.filter(t=>t.lane===lane)){
+          const card=entry(t.name,(lane==='quest'?t.xp+' character XP':t.xp+' '+prettify(t.attribute)+' attribute XP')+' · '+(!t.unlocked?'Locked':t.eligible?'Reward eligible':'Practice only'));
+          if(t.unlocked){
+            const row=node('div',null,'row');
+            if(t.eligible)row.append(arenaButton('Start challenge',()=>pickArenaStart(t,false),!enabled||!can,true));
+            row.append(arenaButton('Practice · no rewards',()=>pickArenaStart(t,true),!enabled||!can));
+            card.append(row);
+          }
+          if(arenaConfirm?.kind==='start'&&arenaConfirm.template===t.code){
+            const c=arenaConfirm;
+            card.append(entry('Confirm '+(c.practice?'practice':'official challenge'),c.practice?'No character, attribute or mastery XP; no campaign time.':'An eligible victory may award XP and unlock challenges. Official battles advance campaign time.',
+              arenaButton('Confirm start',()=>confirmArena(c),!can,true),arenaButton('Cancel',()=>{arenaConfirm=null;renderArena();},!can)));
+          }
+          parts.push(card);
+        }
+      }
+      parts.push(msg('Practice uses the same combat rules but does not award XP or unlock challenges. Fitness and recovery rewards are unchanged.'));
+    }else{
+      const done=b.status!=='active',t=arenaTemplate(b.template);
+      parts.push(node('h3',t?.name||prettify(b.template)),node('strong',done?arenaOutcomes[b.status]:'Round '+b.round+' / 30 · Your turn'),msg(b.practice?'Practice · no rewards':'Official challenge'),msg('Initiative: '+b.order.map(i=>b.actors[i].name).join(' → ')));
+      if(done){
+        const reward=b.reward;parts.push(entry('Server-confirmed result','+'+reward.xp+' '+(t?.lane==='training'?prettify(t.attribute)+' attribute':'character')+' XP','Levels gained: '+reward.levels,'Campaign time added: '+reward.elapsed_seconds+' combat seconds',...reward.mastery.map(m=>(b.actors[0].skills[m.code]?.name||prettify(m.code))+' · +'+m.xp+' mastery XP · '+m.uses+' uses')));
+        parts.push(arenaButton('Return to challenges',()=>{if(!arenaCanAct()||arenaBattle!==b)return;saveArenaRecord({last:null,pending:null});acceptArenaBattle(null);loadArena();},!can));
+        parts.push(msg('Use Refresh character data to reload your saved stats and rewards.'));
+      }
+      const layout=node('div',null,'arena-layout'),field=node('div',null,'arena-field stack'),actors=node('div',null,'arena-combatants stack');
+      field.append(node('h3','Battlefield'),arenaGrid(b),msg('Y = you · E1/E2 = opponents · ■ = wall. Green tiles are reachable; gold path and border show the destination, red outlines show selected targets.'));
+      if(!done)field.append(msg('Destination: '+coord(arenaPosition)+' · '+((b.paths[arenaPosition]?.length||1)-1)+' tile(s). Movement and action commit together.'));
+      actors.append(node('h3','Combatants'),...b.actors.map(arenaActorCard));layout.append(field,actors);parts.push(layout);
+      if(!done){
+        const groups=node('div',null,'row arena-tabs');
+        for(const g of ['Basic attack','Active Skills','Items']){
+          const button=arenaButton(g,()=>{arenaGroup=g;arenaSelected=null;arenaConfirm=null;renderArena();},!can);
+          button.setAttribute('aria-pressed',String(arenaGroup===g));groups.append(button);
+        }
+        parts.push(node('h3','Choose action'),groups);
+        if(arenaGroup==='Active Skills'){
+          const sub=node('div',null,'row arena-tabs');
+          for(const g of ['Offensive','Defensive','Support','Recovery','Combined Attacks']){
+            const button=arenaButton(g,()=>{arenaSub=g;arenaSelected=null;arenaConfirm=null;renderArena();},!can);
+            button.setAttribute('aria-pressed',String(arenaSub===g));sub.append(button);
+          }
+          parts.push(sub);
+        }
+        if(arenaGroup==='Items'||(arenaGroup==='Active Skills'&&arenaSub==='Combined Attacks'))parts.push(msg('Not available in this solo Arena release.'));
+        else if(arenaPlanning)parts.push(msg('Loading legal actions…'));
+        else{
+          const opts=(arenaPreview?.options||[]).filter(o=>arenaGroup==='Basic attack'?o.code==='basic':o.code!=='basic'&&o.code!=='wait'&&arenaCategory(o)===arenaSub);
+          parts.push(...(opts.length?opts.map(o=>arenaOption(o,b)):[msg('No confirmed legal actions in this category. Try another reachable tile or category.')]));
+        }
+        const wait=arenaPreview?.options.find(o=>o.code==='wait');
+        const utilities=node('div',null,'row');
+        if(wait)utilities.append(arenaButton('Move / wait',()=>pickArenaOption(wait),!can||!enabled||arenaPlanning));
+        utilities.append(arenaButton('Surrender',pickArenaSurrender,!can));
+        parts.push(utilities);
+        if(arenaConfirm?.kind==='turn'){
+          const c=arenaConfirm,surrender=c.action==='surrender';
+          parts.push(entry(surrender?'Confirm surrender':'Confirm '+arenaSelected?.name,
+            surrender?'End this battle without victory XP. Official combat time already spent may still count.':'Move to '+coord(c.position)+' and use '+arenaSelected?.name+(c.target>0?' on E'+c.target+' '+b.actors[c.target].name:'')+'.',
+            arenaButton(surrender?'Confirm surrender':'Confirm turn',()=>confirmArena(c),!can||(!enabled&&!surrender),true),
+            arenaButton('Cancel',()=>{arenaConfirm=null;arenaSelected=null;renderArena();},!can)));
+        }
+      }
+      parts.push(arenaLog(b));
+    }
+    set('arenaStatus',...parts);
   }
   return {init,clear,mount,invalidateStudy};
 })();
