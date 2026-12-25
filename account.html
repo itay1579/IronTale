@@ -5,102 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#10131d">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' 'sha256-C+cRIxwTbZ3eBqufIqqbnf5H/TyHVD4RGBpoo6QkxV4=' 'sha256-vvt4KWwuNr51XfE5m+hzeNEGhiOfZzG97ccfqGsPwvE=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1; style-src 'unsafe-inline'; connect-src https://vwruwcxjjjfeaaiydxuy.supabase.co; img-src data:; font-src 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1; style-src 'self' 'unsafe-inline'; connect-src https://vwruwcxjjjfeaaiydxuy.supabase.co; img-src data:; font-src 'none'; object-src 'none'">
 <title>IronTale — Adventurer's Hall</title>
-<style>
-:root{color-scheme:dark;--base:#0d1018;--card:#171c28;--card2:#202635;--edge:#333c50;--text:#f6f0e8;--muted:#aab5c8;--gold:#f5c47b;--green:#9ae4be;--red:#ff9c99}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-body{margin:0;background:radial-gradient(ellipse at 25% 0%,#29324b 0%,transparent 60%),var(--base);min-height:100vh;color:var(--text);font:16px/1.55 system-ui,-apple-system,sans-serif}
-button,input{font:inherit;color:inherit;min-width:0}
-button,a,input{touch-action:manipulation}
-button{cursor:pointer;border:1px solid var(--edge);background:var(--card2);border-radius:9px;padding:12px 16px;font-weight:650;min-height:46px;line-height:1.2}
-button:hover{border-color:var(--gold)}
-button:disabled{opacity:.55;cursor:not-allowed}
-button.primary{background:var(--gold);color:#291e10;border-color:var(--gold)}
-button.ghost{background:none;border-color:transparent;color:var(--muted)}
-button.ghost:hover{color:var(--gold);border-color:var(--edge)}
-a{color:var(--gold)}
-:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
-h1,h2,h3,p{margin:0;overflow-wrap:anywhere}
-h1,h2,h3{font-family:Georgia,serif;font-weight:normal;line-height:1.12}
-h1{font-size:clamp(32px,5vw,46px);letter-spacing:-1px;margin-bottom:14px}
-h2{font-size:29px;margin-bottom:12px}
-h3{font-size:21px}
-p+ p{margin-top:10px}
-header{border-bottom:1px solid #ffffff16;background:#10131deb}
-nav{max-width:1100px;margin:auto;padding:15px 24px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.brand{font:700 30px/1.1 Georgia,serif;text-decoration:none;color:var(--text);letter-spacing:-.8px}
-.brand span{color:var(--gold)}
-nav .links{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
-nav a:not(.brand){font-size:14px;text-decoration:none}
-main{max-width:1100px;margin:auto;padding:42px 24px 28px}
-.panel{background:var(--card);border:1px solid var(--edge);border-radius:16px;box-shadow:0 15px 45px #0003;padding:26px;min-width:0}
-.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
-.intro{padding:22px 0;max-width:490px}
-.intro h1{font-size:clamp(40px,6vw,62px)}
-.intro p{color:var(--muted);font-size:17px;margin-top:16px}
-.eyebrow{color:var(--gold);font-size:12px;font-weight:750;text-transform:uppercase;letter-spacing:1.6px;margin-bottom:12px}
-.muted,.small{color:var(--muted)}
-.small{font-size:13px}
-.stack{display:grid;gap:14px}
-.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.between{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#0e1420;border:1px solid var(--edge);border-radius:12px;padding:4px;margin-bottom:22px}
-.tabs button{border-color:transparent;background:none;color:var(--muted)}
-.tabs button[aria-pressed="true"]{background:var(--card2);border-color:var(--edge);color:var(--gold)}
-label{display:block;font-size:14px;font-weight:650;margin:0 0 6px}
-input{display:block;width:100%;font-size:16px;padding:12px;border:1px solid #404b63;border-radius:9px;background:#0f1420}
-input:focus{border-color:var(--gold)}
-form{display:grid;gap:16px}
-.status{padding:12px 15px;border-radius:9px;background:#222c3a;border:1px solid #3c526a;margin:0 0 18px;overflow-wrap:anywhere;font-size:14px}
-.status.error{color:var(--red);border-color:#75474a;background:#302229}
-.status.success{color:var(--green);border-color:#426757;background:#1d302b}
-.status:empty{display:none}
-#guest,#creation,#dashboard,#recovery{animation:appear .22s ease-out}
-@keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-.class-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.class-card{position:relative;display:block;margin:0}
-.class-card input{position:absolute;opacity:0;width:1px;height:1px}
-.class-card span{display:block;height:100%;padding:15px 11px;background:#1e2635;border:1px solid var(--edge);border-radius:11px;cursor:pointer;text-align:center;overflow-wrap:anywhere}
-.class-card input:checked+span{background:#332b23;border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
-.class-card input:focus-visible+span{outline:2px solid var(--gold);outline-offset:3px}
-.class-card strong{display:block;font-size:15px;margin-bottom:5px}
-.class-card small{display:block;font-size:11px;color:var(--muted)}
-.stat-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-.stat{padding:12px 6px;border:1px solid var(--edge);border-radius:10px;background:#111723;text-align:center;min-width:0}
-.stat strong{display:block;color:var(--gold);font:27px/1.2 Georgia,serif}
-.stat span{font-size:11px;color:var(--muted)}
-.stat small{display:block;color:var(--muted);font-size:11px;overflow-wrap:anywhere}
-.bar-row{display:grid;grid-template-columns:42px 1fr max-content;gap:9px;align-items:center;font-size:13px}
-.bar{height:9px;background:#303849;border-radius:8px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--gold);border-radius:8px}
-.resource{display:grid;gap:12px}
-.headline{padding:26px;border:1px solid #64513b;background:radial-gradient(ellipse at 0 0,#403327,transparent 70%),var(--card);border-radius:16px;margin-bottom:20px}
-.headline h1{margin:0}
-.tag{display:inline-block;border:1px solid #776144;color:var(--gold);border-radius:6px;padding:4px 9px;font-size:12px}
-.metric{display:flex;flex-direction:column;gap:3px}
-.metric strong{font-size:23px;font-variant-numeric:tabular-nums}
-.metric small{color:var(--muted);font-size:12px}
-.columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-.columns .panel{padding:21px}
-.entry{padding:12px 0;border-bottom:1px solid var(--edge)}
-.entry:last-child{border-bottom:0;padding-bottom:0}
-.entry p{font-size:14px;color:var(--muted);margin-top:4px}
-.callout{border:1px solid #594937;background:#28231f;border-radius:11px;padding:14px;color:#e9d8bd;font-size:13px;margin-top:14px}
-footer{max-width:1100px;margin:auto;padding:0 24px 36px;color:var(--muted);font-size:12px}
-.spinner{display:inline-block;width:19px;height:19px;border:2px solid var(--edge);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-@media(max-width:800px){.split,.columns{grid-template-columns:1fr}.intro{padding:0;max-width:unset}.intro h1{font-size:40px}.intro p{font-size:15px}main{padding:24px 16px}.panel{padding:20px}.headline{padding:19px}nav{padding:12px 16px}.brand{font-size:26px}}
-@media(max-width:390px){.class-grid{grid-template-columns:1fr 1fr}.stat-grid{gap:5px}.stat{padding:9px 2px}.stat span{font-size:10px}.stat strong{font-size:23px}nav{align-items:flex-start}.brand{font-size:24px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
-</style>
+<link rel="stylesheet" href="./irontale.css">
 </head>
 <body>
 <header>
 <nav aria-label="Main navigation">
 <a class="brand" href="./" aria-label="IronTale home">Iron<span>Tale</span></a>
-<div class="links"><a href="./">Story demo</a><button type="button" class="ghost" id="logout" hidden>Sign out</button></div>
+<div class="links"><a href="./">Home</a><a href="./story.html">Story demo</a><button type="button" class="ghost" id="logout" hidden>Sign out</button></div>
 </nav>
 </header>
 <main>
@@ -172,371 +85,67 @@ footer{max-width:1100px;margin:auto;padding:0 24px 36px;color:var(--muted);font-
 
 <section id="dashboard" hidden>
 <div class="headline">
-<div class="between">
-<div><div class="eyebrow">Your adventurer</div><h1 id="heroName"></h1><p id="heroMeta" class="muted" style="margin-top:8px"></p></div>
-<span class="tag" id="heroLevel"></span>
+  <div class="between">
+    <div><div class="eyebrow">Adventurer's Hall</div><h1 id="heroName"></h1><p id="heroMeta" class="muted" style="margin-top:8px"></p></div>
+    <span class="tag" id="heroLevel"></span>
+  </div>
+  <div class="metrics">
+    <div class="metric"><small>Character XP</small><strong id="heroXp"></strong><div id="characterXpDetail" class="small"></div></div>
+    <div class="metric"><small>Gold</small><strong id="heroGold"></strong></div>
+    <div class="metric"><small>Campaign time</small><strong id="heroTime"></strong></div>
+  </div>
 </div>
-<div class="row" style="margin-top:22px;gap:26px">
-<div class="metric"><small>Character XP</small><strong id="heroXp"></strong></div>
-<div class="metric"><small>Gold</small><strong id="heroGold"></strong></div>
-<div class="metric"><small>Campaign time</small><strong id="heroTime"></strong></div>
+<div class="workspace">
+  <aside class="sidebar panel" aria-label="Character navigation">
+    <button type="button" class="page-button" data-page="hero" aria-pressed="true">Overview</button>
+    <button type="button" class="page-button" data-page="skills" aria-pressed="false">Spellbook</button>
+    <button type="button" class="page-button" data-page="training" aria-pressed="false">Training</button>
+    <button type="button" class="page-button" data-page="study" aria-pressed="false">Study Center</button>
+    <button type="button" class="page-button" data-page="adventure" aria-pressed="false">Adventures</button>
+    <button type="button" id="refreshBtn" class="ghost">Refresh character data</button>
+  </aside>
+  <div class="workspace-content">
+    <section id="page-hero" class="page stack" aria-label="Overview">
+      <div class="columns">
+        <section class="panel"><h2>Attributes</h2><div id="heroStats" class="stat-grid"></div><p class="small" style="margin-top:12px">Attribute XP is separate from character XP.</p><div id="attributeProgress" class="stack extra"></div></section>
+        <section class="panel"><h2>Resources</h2><div id="resources" class="resource"></div><div id="combatRatings" class="extra stack"></div></section>
+      </div>
+      <section class="panel"><h2>Character identity</h2><div id="identityDetails" class="stack"></div></section>
+      <section class="panel"><h2>Recent verified progression</h2><div id="progressList" class="stack"></div><p class="small extra">Only recorded server progression appears here. The story demo is separate.</p></section>
+    </section>
+    <section id="page-skills" class="page stack" aria-label="Spellbook" hidden>
+      <section class="panel"><h2>Learned abilities</h2><div id="spellList" class="stack"></div></section>
+      <section class="panel"><h2>Ability library</h2><div id="skillPointSummary" class="small"></div><div class="extra"><label for="abilitySearch">Search abilities</label><input id="abilitySearch" type="search" placeholder="Name, category or path" maxlength="100"></div><div id="abilityLibrary" class="stack extra"></div></section>
+    </section>
+    <section id="page-training" class="page stack" aria-label="Training" hidden>
+      <div id="wellnessUnavailable" class="callout" role="status" hidden>Recovery settings could not load. Exercise is optional. Refresh your character to retry.</div>
+      <div id="trainingWellness"></div>
+      <section class="panel"><h2>Fitness connections</h2><p class="muted">Server status only. This web app does not connect to fitness accounts or import workouts.</p><div id="fitnessProviders" class="stack extra"></div></section>
+      <section class="panel"><h2>Activity library</h2><p class="small">Game-only attribute distributions, not exercise recommendations. Browsing never awards XP.</p>
+        <div class="extra"><label for="activitySearch">Find an activity</label><input id="activitySearch" type="search" placeholder="Search sports and activities" maxlength="100"></div>
+        <div id="activityLibrary" class="stack extra"></div></section>
+      <section class="panel"><h2>Fitness history</h2><div id="fitnessHistory" class="stack"></div></section>
+    </section>
+    <section id="page-study" class="page stack" aria-label="Study Center" hidden>
+      <section class="panel"><h2>Scholar's Academy</h2><p id="studyStatus" class="muted"></p><p class="small extra">Read and revisit lessons. Rewarded quizzes are not enabled in this web release.</p><div class="extra"><label for="studySearch">Find a lesson</label><input id="studySearch" type="search" placeholder="Subject or lesson title" maxlength="100"></div><div id="studyLessons" class="stack extra"></div></section>
+    </section>
+    <section id="page-adventure" class="page stack" aria-label="Adventures" hidden>
+      <section class="panel adventure-card"><div class="eyebrow">Story demo</div><h2>The Tide Bell</h2><p class="muted">Play the existing browser-saved adventure. Demo choices remain separate from your cloud character and never award cloud XP.</p><a class="button primary" href="./story.html">Enter the story</a></section>
+      <section class="panel"><h2>Cloud Arena</h2><div id="arenaStatus" class="stack"></div><p class="small extra">This web release displays availability only. Starting battles and submitting turns are not enabled here.</p></section>
+    </section>
+  </div>
 </div>
-</div>
-<div id="wellnessUnavailable" class="callout" role="status" style="margin-bottom:18px" hidden>Recovery settings could not load. Exercise is optional. Refresh your character to retry.</div>
-<div class="columns">
-<section class="panel"><h2>Attributes</h2><div id="heroStats" class="stat-grid"></div><p class="small" style="margin-top:12px">Attribute XP is saved separately from your character level.</p></section>
-<section class="panel"><h2>Resources</h2><div id="resources" class="resource"></div></section>
-<section class="panel"><h2>Spellbook & skills</h2><div id="spellList" class="stack"></div></section>
-<section class="panel"><h2>Verified progression</h2><div id="progressList" class="stack"></div><div class="callout">Automatic fitness connections and the Scholar's Academy are not connected yet. No manual workout logs or demo progress grant cloud XP.</div></section>
-</div>
-<div class="panel" style="margin-top:18px"><div class="between"><div><h3>Adventure preview</h3><p class="small" style="margin-top:8px">The Tide Bell story remains a separate, browser-saved demo. Playable cloud adventures are coming next.</p></div><a href="./">Open the story demo</a></div></div>
-<button type="button" id="refreshBtn" class="ghost" style="margin-top:12px">Refresh character data</button>
 </section>
 
 <section id="failed" class="panel" hidden><h2>Connection interrupted</h2><p id="failedText" class="muted"></p><button id="retryBtn" type="button" class="primary" style="margin-top:16px">Try again</button></section>
 <noscript><p class="status error">IronTale needs JavaScript to sign in and load characters.</p></noscript>
 </main>
-<footer>IronTale · Private prototype · Character data stored in Supabase, separate from the local story demo.</footer>
+<footer>IronTale · Web preview · Character data and local stories remain separate.</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
-<script src="./wellness.js" defer></script>
-<script>
-'use strict';
-const PROJECT_URL = 'https://vwruwcxjjjfeaaiydxuy.supabase.co';
-const PUBLISHABLE_KEY = 'sb_publishable_zjuEY5QrOq_xZAw_-vwzjA_y8J9H1Yi';
-const ACCOUNT_URL = 'https://itay1579.github.io/IronTale/account.html';
-const byId = id => document.getElementById(id);
-const classDefs = {
-  Warrior: {stats:[8,5,7,3,7], desc:'Melee offense'},
-  Assassin: {stats:[5,10,5,5,5], desc:'Speed & precision'},
-  Mage: {stats:[3,4,5,12,6], desc:'Arcane power'},
-  Ranger: {stats:[5,8,8,4,5], desc:'Range & mobility'},
-  Guardian: {stats:[6,3,8,3,10], desc:'Defense & survival'},
-  Adventurer: {stats:[6,6,6,6,6], desc:'Balanced growth'}
-};
-const attributes = ['strength','agility','endurance','intelligence','vitality'];
-const abbreviations = ['STR','AGI','END','INT','VIT'];
-const screens = ['loading','guest','recovery','creation','dashboard','failed'];
-let db, activeUser = null, generation = 0, recoveryMode = false, authMode = 'login', booted = false, hydratedUser = null;
-
-const initialFragment = new URLSearchParams(location.hash.slice(1));
-const initialQuery = new URLSearchParams(location.search);
-const recoveryLink = initialFragment.get('type') === 'recovery' || initialQuery.get('type') === 'recovery';
-const badAuthLink = initialFragment.has('error') || initialQuery.has('error');
-let initialLinkHandled = false;
-let receivedAuthEvent = false;
-function storedRecovery() { try { return sessionStorage.getItem('irontale-recovery-user'); } catch { return null; } }
-function rememberRecovery(user) { try { if(user) sessionStorage.setItem('irontale-recovery-user',user.id); else sessionStorage.removeItem('irontale-recovery-user'); } catch {} }
-const number = value => Number.isFinite(Number(value)) ? Number(value).toLocaleString('en-US') : '—';
-function el(tag, cls, value) {
-  const node = document.createElement(tag);
-  if (cls) node.className = cls;
-  if (value !== undefined) node.textContent = String(value);
-  return node;
-}
-function notice(id, message = '', kind = '') {
-  const node = byId(id);
-  node.textContent = message;
-  node.className = 'status' + (kind ? ' '+kind : '');
-}
-function clearWellness() {
-  byId('wellnessUnavailable').hidden = true;
-  try { window.IronTaleWellness?.clear(); }
-  catch(error) { console.warn('Recovery panel could not be cleared.'); }
-}
-function mountWellness() {
-  const owner = activeUser?.id, ticket = generation;
-  if (!owner || recoveryMode) return;
-  const unavailable = () => {
-    if (activeUser?.id === owner && generation === ticket && !recoveryMode) {
-      byId('wellnessUnavailable').hidden = false;
-    }
-  };
-  try {
-    if (typeof window.IronTaleWellness?.mount !== 'function') throw new Error('Recovery module unavailable.');
-    Promise.resolve(window.IronTaleWellness.mount(db,owner)).catch(unavailable);
-  } catch(error) { unavailable(); }
-}
-function show(screen) {
-  if (screen !== 'dashboard') clearWellness();
-  for (const s of screens) byId(s).hidden = s !== screen;
-  byId('logout').hidden = !activeUser;
-}
-function safeError(error) {
-  if (error && error.message) return String(error.message).slice(0,300);
-  return 'Something went wrong. Please try again.';
-}
-function clearPrivate() {
-  clearWellness();
-  for(const id of ['heroName','heroMeta','heroLevel','heroXp','heroGold','heroTime','heroStats','resources','spellList','progressList']) {
-    byId(id).replaceChildren();
-  }
-  byId('createForm').reset();
-  byId('recoveryForm').reset();
-  byId('password').value = '';
-  byId('email').value = '';
-  notice('createStatus');
-  notice('recoveryStatus');
-  notice('authStatus');
-  hydratedUser = null;
-  renderPreview();
-}
-function setMode(mode) {
-  authMode = mode;
-  const signup = mode === 'signup', reset = mode === 'reset';
-  byId('loginTab').setAttribute('aria-pressed',String(!signup && !reset));
-  byId('signupTab').setAttribute('aria-pressed',String(signup));
-  byId('authTitle').textContent = reset ? 'Reset your password' : signup ? 'Create your account' : 'Welcome back';
-  byId('authSubmit').textContent = reset ? 'Send recovery email' : signup ? 'Create account' : 'Sign in';
-  byId('passwordWrap').hidden = reset;
-  byId('password').required = !reset;
-  byId('password').minLength = signup ? 12 : 1;
-  byId('password').autocomplete = signup ? 'new-password' : 'current-password';
-  byId('password').value = '';
-  byId('pwHint').hidden = !signup;
-  byId('forgotBtn').hidden = reset;
-  byId('backBtn').hidden = !reset;
-  byId('resendBtn').hidden = reset;
-  notice('authStatus');
-}
-function lockForm(form, busy) {
-  for (const input of form.querySelectorAll('button,input')) input.disabled = busy;
-}
-async function runForm(form, status, action) {
-  if (form.dataset.busy === '1') return;
-  form.dataset.busy = '1';
-  lockForm(form,true);
-  notice(status);
-  try { await action(); }
-  catch (error) { notice(status,safeError(error),'error'); }
-  finally { lockForm(form,false); delete form.dataset.busy; }
-}
-function renderStats(target, entries, includeXP = false) {
-  const fragment = document.createDocumentFragment();
-  for (let i = 0; i < attributes.length; i++) {
-    const stat = el('div','stat');
-    stat.append(el('span','',abbreviations[i]),el('strong','',number(entries[i].value)));
-    if(includeXP) stat.append(el('small','',number(entries[i].xp)+' XP'));
-    fragment.append(stat);
-  }
-  byId(target).replaceChildren(fragment);
-}
-function selectedClass() {
-  return document.querySelector('input[name="startingClass"]:checked')?.value || 'Adventurer';
-}
-function renderPreview() {
-  renderStats('previewStats',classDefs[selectedClass()].stats.map(value=>({value})));
-}
-function createClassOptions() {
-  const grid = byId('classGrid');
-  for (const [name, def] of Object.entries(classDefs)) {
-    const label = el('label','class-card');
-    const radio = document.createElement('input');
-    radio.type = 'radio'; radio.name = 'startingClass'; radio.value = name;
-    radio.required = true; radio.checked = radio.defaultChecked = name === 'Warrior';
-    radio.addEventListener('change',renderPreview);
-    const text = el('span'); text.append(el('strong','',name),el('small','',def.desc));
-    label.append(radio,text); grid.append(label);
-  }
-  renderPreview();
-}
-function renderResources(resource) {
-  const nodes = [];
-  const palette = ['#a3d6ae','#d7ae70','#71a6e1','#86c2b6','#b5a0da'];
-  for (const [i,key] of ['hp','ap','mp','pp','sp'].entries()) {
-    const row = el('div','bar-row');
-    const max = Number(resource['max_'+key]), current=Number(resource[key]);
-    const track = el('div','bar'), fill = el('i');
-    fill.style.width = (max > 0 ? Math.max(0,Math.min(100,current/max*100)) : 0)+'%';
-    fill.style.background = palette[i]; track.append(fill);
-    row.append(el('strong','',key.toUpperCase()),track,el('span','',number(current)+' / '+number(max)));
-    nodes.push(row);
-  }
-  byId('resources').replaceChildren(...nodes);
-}
-function renderSpells(learned) {
-  if(!learned.length) { byId('spellList').replaceChildren(el('p','small','No abilities learned yet. Starter skills will be added with the combat engine.')); return; }
-  byId('spellList').replaceChildren(...learned.map(entry => {
-    const definition = entry.abilities || {};
-    const node = el('div','entry');
-    node.append(el('strong','', (definition.name || 'Unknown ability')+' · Rank '+(['','I','II','III','IV','V'][entry.rank] || entry.rank)),
-      el('p','',definition.description || definition.category || 'Ability'),
-      el('p','',number(entry.mastery_xp)+' mastery XP · '+number(entry.times_used)+' uses'));
-    return node;
-  }));
-}
-function renderProgress(entries) {
-  if(!entries.length) { byId('progressList').replaceChildren(el('p','small','No verified progression recorded yet.')); return; }
-  byId('progressList').replaceChildren(...entries.map(entry => {
-    const node = el('div','entry');
-    node.append(el('strong','',String(entry.activity_type).replaceAll('_',' ')+' · +'+number(entry.xp_awarded)+' XP'),
-      el('p','',entry.source === 'real_life' ? 'Verified real-world activity' : 'In-game progression'));
-    return node;
-  }));
-}
-function displayCharacter(hero, attrs, resources, spells, progression) {
-  byId('heroName').textContent = hero.name;
-  byId('heroMeta').textContent = hero.race+' · '+hero.class;
-  byId('heroLevel').textContent = 'Level '+number(hero.level);
-  byId('heroXp').textContent = number(hero.xp);
-  byId('heroGold').textContent = number(hero.gold);
-  const minutes = Number(hero.campaign_minutes);
-  byId('heroTime').textContent = 'Day '+number(hero.campaign_day)+' · '+String(Math.floor(minutes/60)%24).padStart(2,'0')+':'+String(minutes%60).padStart(2,'0');
-  renderStats('heroStats',attributes.map(a=>({value:attrs[a],xp:attrs[a+'_xp']})),true);
-  renderResources(resources); renderSpells(spells); renderProgress(progression);
-  show('dashboard');
-  mountWellness();
-}
-function assertResult(result) {
-  if (result.error) throw result.error;
-  return result.data;
-}
-function fail(message) {
-  byId('failedText').textContent = message;
-  show('failed');
-}
-async function loadCharacter() {
-  if (!activeUser || recoveryMode) return;
-  const userId = activeUser.id, ticket = ++generation;
-  const stillCurrent = () => generation === ticket && activeUser?.id === userId && !recoveryMode;
-  hydratedUser = null;
-  show('loading');
-  try {
-    const hero = assertResult(await db.from('characters')
-      .select('id,name,class,race,level,xp,gold,campaign_day,campaign_minutes')
-      .eq('user_id',userId).maybeSingle());
-    if(!stillCurrent()) return;
-    if(!hero) {
-      hydratedUser = userId;
-      show('creation');
-      return;
-    }
-    const [a,r,s,p] = await Promise.all([
-      db.from('character_attributes').select('*').eq('character_id',hero.id).single(),
-      db.from('character_resources').select('*').eq('character_id',hero.id).single(),
-      db.from('character_abilities').select('rank,mastery_xp,times_used,abilities(name,description,category,rarity)').eq('character_id',hero.id),
-      db.from('progression_events').select('source,activity_type,xp_awarded,created_at').eq('character_id',hero.id).order('created_at',{ascending:false}).limit(20)
-    ]);
-    if(!stillCurrent()) return;
-    const attrs=assertResult(a), resources=assertResult(r), spells=assertResult(s), progress=assertResult(p);
-    if (!attrs || !resources) throw new Error('Character data is incomplete. Please try again.');
-    displayCharacter(hero,attrs,resources,spells,progress);
-    hydratedUser = userId;
-  } catch(error) {
-    if(stillCurrent()) { clearPrivate(); fail(safeError(error)); }
-  }
-}
-function authEvent(event, session) {
-  receivedAuthEvent = true;
-  const user = session?.user || null;
-  const changed = (activeUser?.id || null) !== (user?.id || null);
-  if(changed || event === 'SIGNED_OUT') { generation++; clearPrivate(); recoveryMode=false; }
-  activeUser = user;
-  if(event === 'SIGNED_OUT') rememberRecovery(null);
-  if(user && (event === 'PASSWORD_RECOVERY' || (!initialLinkHandled && recoveryLink) || storedRecovery() === user.id)) { recoveryMode=true; rememberRecovery(user); }
-  if(event === 'INITIAL_SESSION' || event==='PASSWORD_RECOVERY') initialLinkHandled=true;
-  if(!user) {
-    recoveryMode=false;
-    show('guest');
-    if(event === 'INITIAL_SESSION' && (badAuthLink || recoveryLink)) {
-      notice('authStatus','This email link is invalid or expired. Request a new link.','error');
-    }
-    return;
-  }
-  if(recoveryMode) { generation++; show('recovery'); return; }
-  if(changed || hydratedUser !== user.id) {
-    show('loading');
-    // Run database requests outside Supabase's synchronous auth callback.
-    setTimeout(() => {
-      if(activeUser?.id === user.id && !recoveryMode && hydratedUser !== user.id) loadCharacter();
-    },0);
-  }
-}
-async function begin() {
-  try {
-    if(!window.supabase?.createClient) throw new Error('The Supabase client did not load. Check your internet connection.');
-    db = window.supabase.createClient(PROJECT_URL,PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
-    db.auth.onAuthStateChange(authEvent);
-    booted = true;
-    setTimeout(() => { if(!receivedAuthEvent) fail('Could not establish an authentication session. Please refresh and try again.'); },15000);
-  } catch(error) { fail(safeError(error)); }
-}
-byId('loginTab').addEventListener('click',()=>setMode('login'));
-byId('signupTab').addEventListener('click',()=>setMode('signup'));
-byId('forgotBtn').addEventListener('click',()=>setMode('reset'));
-byId('backBtn').addEventListener('click',()=>setMode('login'));
-byId('authForm').addEventListener('submit',e=>{
-  e.preventDefault();
-  const email = byId('email').value.trim(), password = byId('password').value, mode=authMode;
-  runForm(e.currentTarget,'authStatus',async()=>{
-    if(mode==='reset') {
-      assertResult(await db.auth.resetPasswordForEmail(email,{redirectTo:ACCOUNT_URL}));
-      notice('authStatus','If eligible, your account will receive a password recovery email. Check your inbox.','success');
-    } else if(mode==='signup') {
-      if(password.length<12) throw new Error('Use at least 12 characters.');
-      const data=assertResult(await db.auth.signUp({email,password,options:{emailRedirectTo:ACCOUNT_URL}}));
-      byId('password').value='';
-      if(!data.session) { setMode('login'); notice('authStatus','Check your inbox for the verification link before signing in.','success'); }
-    } else {
-      assertResult(await db.auth.signInWithPassword({email,password}));
-      byId('password').value='';
-    }
-  });
-});
-byId('resendBtn').addEventListener('click',async()=>{
-  const email=byId('email');
-  if(!email.reportValidity()) return;
-  const btn=byId('resendBtn'); btn.disabled=true;
-  try {
-    assertResult(await db.auth.resend({type:'signup',email:email.value.trim(),options:{emailRedirectTo:ACCOUNT_URL}}));
-    notice('authStatus','If eligible, a new verification email will arrive shortly.','success');
-  } catch(error) { notice('authStatus',safeError(error),'error'); }
-  finally { btn.disabled=false; }
-});
-byId('recoveryForm').addEventListener('submit',e=>{
-  e.preventDefault();
-  const password=byId('newPassword').value, confirm=byId('confirmPassword').value;
-  runForm(e.currentTarget,'recoveryStatus',async()=>{
-    if(!activeUser || !recoveryMode) throw new Error('Open a valid password recovery link first.');
-    if(password!==confirm) throw new Error('Passwords do not match.');
-    if(password.length<12) throw new Error('Use at least 12 characters.');
-    assertResult(await db.auth.updateUser({password}));
-    byId('recoveryForm').reset();
-    // End the recovery session. The user signs in again with their new password.
-    assertResult(await db.auth.signOut());
-    recoveryMode=false;
-    setMode('login');
-    notice('globalStatus','Password updated. Sign in with your new password.','success');
-  });
-});
-byId('createForm').addEventListener('submit',e=>{
-  e.preventDefault();
-  const name=byId('characterName').value.trim(), cls=selectedClass();
-  const owner=activeUser?.id;
-  runForm(e.currentTarget,'createStatus',async()=>{
-    if(!owner || recoveryMode) throw new Error('Sign in to create your character.');
-    if(name.length<2 || name.length>30) throw new Error('Enter a name of 2–30 characters.');
-    const result=await db.rpc('create_irontale_character',{p_name:name,p_class:cls});
-    if(activeUser?.id!==owner || recoveryMode) return;
-    if(result.error && !/character already exists/i.test(result.error.message||'')) throw result.error;
-    await loadCharacter();
-  });
-});
-byId('logout').addEventListener('click',async()=>{
-  const btn=byId('logout'); btn.disabled=true; notice('globalStatus');
-  try { assertResult(await db.auth.signOut()); setMode('login'); }
-  catch(error){ notice('globalStatus',safeError(error),'error'); }
-  finally{ btn.disabled=false; }
-});
-byId('refreshBtn').addEventListener('click',()=>loadCharacter());
-byId('retryBtn').addEventListener('click',()=>{
-  if(!booted || !receivedAuthEvent) { location.reload(); return; }
-  if(activeUser && !recoveryMode) loadCharacter(); else show(activeUser?'recovery':'guest');
-});
-createClassOptions(); setMode('login'); begin();
-</script>
-
-<script src="./wellness.js" defer></script>
+<script src="./wellness.js"></script>
+<script src="./web-panels.js"></script>
+<script src="./account.js"></script>
 
 </body>
 </html>
