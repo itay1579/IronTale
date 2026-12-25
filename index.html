@@ -1,396 +1,214 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#10131d">
-<title>IronTale · The Tide Bell</title>
-<meta name="description" content="A fitness RPG. Log your workouts, build your hero's Strength and choose the fate of Greyhollow.">
+<meta name="theme-color" content="#0d1018">
+<title>IronTale — Forge Your Legend</title>
+<meta name="description" content="Build your hero through real-world fitness, training and adventures.">
+
 <style>
-*{box-sizing:border-box}
-:root{color-scheme:dark;--ink:#f6f0e8;--gold:#f5c47b;--low:#abb6ca;--rule:#303748;--mint:#9ae4be}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 35% 0%,#20273a,transparent 74%),#0d1018;font:16px/1.55 system-ui,sans-serif;color:var(--ink)}
-button,select,input,textarea{font:inherit;color:inherit;min-width:0}
-button{cursor:pointer;border:0;background:none;border-radius:9px;font-weight:550;padding:10px;display:inline-flex;gap:8px;align-items:center;justify-content:center;min-height:44px;font-size:15px;transition:.18s}
-button:hover{filter:brightness(1.18);background-color:#ffffff0c}
-button:active{transform:scale(.98)}
-:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-button:disabled{opacity:.6;cursor:wait}
-h1,h2,h3,.brand{font:normal 26px/1.2 Georgia,serif;margin:0}
-h1{font-size:clamp(30px,4vw,39px);margin:5px 0 12px;letter-spacing:-.6px}
-h3{font-size:21px}
-p{margin:0}
-p,.item,h2,summary,blockquote{overflow-wrap:anywhere}
-svg{width:20px;height:20px;flex-shrink:0;vertical-align:middle}
-header{border-bottom:1px solid #ffffff14;background:#10131df0}
-nav,main,footer{width:min(1100px,94%);margin:auto}
-nav,.between,.row,.brand,.badge,.label,.where{display:flex;align-items:center}
-nav,.between{justify-content:space-between;gap:8px}
-nav{height:74px}
-.row{gap:12px}
-.brand{font-size:29px;font-weight:bold;letter-spacing:-1px;gap:9px}
-.brand svg{width:33px;height:40px}
-.brand span,.brand svg,.gold,.label,summary{color:var(--gold)}
-.cta{color:#23190e;background:var(--gold);font-weight:700;padding:11px 17px}
-.cta:hover{background:var(--gold)}
-.muted,.small,footer{color:var(--low)}
-.small{font-size:14px;line-height:1.5}
-.mobile{display:none}
-main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;padding:26px 0;align-items:start}
-aside{display:grid;gap:18px;min-width:0}
-.card{border:1px solid var(--rule);border-radius:16px;background:#161b27;overflow:hidden;box-shadow:0 12px 32px #0002}
-aside section{padding:21px}
-.art{position:relative;background:#232a40}
-canvas{width:100%;display:block;image-rendering:pixelated}
-.where{position:absolute;left:15px;top:14px;background:#101321b8;border:1px solid #ffffff22;border-radius:6px;padding:5px 10px;font-size:12px;letter-spacing:1.2px;color:#f9e4bf;gap:6px}
-.where svg,.badge svg{width:14px;height:14px}
-#scene{padding:22px 27px 20px}
-.label{font-size:12px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;gap:14px}
-.prose,blockquote,.book p{font:18px/1.62 Georgia,serif;color:#dce0ea;white-space:pre-line}
-blockquote{border-left:2px solid #d6ab6c;padding-left:14px;margin:0 0 16px;color:#ecd5ad;font-size:17px;font-style:italic}
-.divider{margin:21px 0 13px}
-.divider:after{content:"";height:1px;background:var(--rule);flex:1}
-.choices{display:grid;gap:9px}
-.choice,.secondary{border:1px solid #354054;background:#1e2535;border-radius:10px}
-.choice{padding:13px 15px;gap:13px;min-height:55px;text-align:left;justify-content:start}
-.choice:hover,.secondary:hover{border-color:#d8b075;background:#272e3e}
-.choice>svg{color:#bfcee6}
-.choice span:first-of-type{flex:1}
-.locked{background:#29262b;border-color:#544537;color:#f2d8af}
-.open{background:#20342f;border-color:#3d6a56}
-.locked .badge,.locked>svg{color:var(--gold)}
-.badge{gap:5px;font-size:12px;white-space:nowrap;border:1px solid #ffffff20;border-radius:5px;padding:4px 7px}
-.green,.open .badge,.open>svg{color:var(--mint)}
-.full{width:100%;margin-top:12px}
-.undo{min-height:28px;font-size:14px;padding:0 4px}
-.avatar{width:64px;height:64px;border:1px solid #776045;border-radius:12px;overflow:hidden;flex-shrink:0}
-hr{height:1px;background:var(--rule);border:0;margin:19px 0}
-.score{font:46px/1 Georgia,serif;color:var(--gold)}
-.meter{height:7px;background:#303849;border-radius:9px;overflow:hidden;margin:13px 0 9px}
-.meter i{height:100%;display:block;background:linear-gradient(90deg,#bc8044,#fad087)}
-.unlock{background:#101520;border-radius:10px;padding:14px;margin:17px 0 12px}
-.unlock p{margin:5px 0;font-size:15px}
-.week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;margin-top:14px;font-size:12px;color:var(--low)}
-.week i{display:grid;place-items:center;aspect-ratio:1;background:#202838;border-radius:7px;margin-top:7px;font-style:normal;border:1px solid transparent}
-.week .today{border-color:#b08a55;color:var(--gold)}
-.week .done{background:#284539;color:var(--mint)}
-.item{margin:10px 0;font-size:15px}
-footer{padding-bottom:25px;text-align:center;font-size:13px}
-dialog{border:1px solid #404a5e;background:#171d2a;color:var(--ink);border-radius:17px;width:min(460px,94vw);padding:22px;max-height:88dvh;box-shadow:0 30px 100px #0009}
-dialog::backdrop{background:#050812ca;backdrop-filter:blur(5px)}
-label{display:block;font-size:14px;font-weight:600;margin:15px 0 6px}
-input,select,textarea{display:block;width:100%;background:#0f1420;padding:11px;border:1px solid #394358;border-radius:8px;outline:none;font-size:16px}
-input[type=date]{appearance:none;min-height:46px}
-textarea{resize:vertical;min-height:80px}
-form .cta{margin-top:18px}
-.notice{background:#2b2a27;border:1px solid #524332;color:var(--gold);padding:12px;border-radius:8px;margin-top:16px;font-size:14px}
-#toast{position:fixed;bottom:30px;left:50%;transform:translate(-50%,12px);opacity:0;pointer-events:none;background:var(--gold);color:#241a0d;padding:13px 21px;border-radius:10px;box-shadow:0 10px 25px #0006;font-weight:700;transition:.25s;text-align:center;width:max-content;max-width:90vw}
-#toast.show{transform:translate(-50%,0);opacity:1}
-.book p{font-size:17px;margin:10px 0}
-.book h3,details{margin-top:18px}
-.book h3{color:var(--gold)}
-summary{cursor:pointer}
-@media(max-width:820px){
-main{grid-template-columns:1fr;gap:16px;padding:15px 0}aside{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-nav{height:64px}.brand{font-size:23px;gap:5px}.brand svg{width:26px}nav .row{gap:6px}
-nav .cta{font-size:14px;padding:10px 12px}.mobile{display:block;font-size:13px;color:var(--gold);white-space:nowrap;font-weight:700}
-nav .muted{padding:8px}nav .jtext{display:none}#scene{padding:20px}
+:root {
+  --bg:#0d1018;
+  --card:#171c28;
+  --gold:#f5c47b;
+  --text:#f6f0e8;
+  --muted:#aab5c8;
+  --edge:#333c50;
 }
-@media(max-width:550px){
-aside{grid-template-columns:1fr}.prose{font-size:17px}#scene{padding:17px 15px 12px}.choice{font-size:15px;padding:12px;gap:9px}
-.brand{font-size:22px}.brand svg{width:23px}nav .cta svg{display:none}nav .cta{padding:10px;font-size:14px}nav .row{gap:4px}
-.where{font-size:11px;left:9px;top:9px;padding:4px 7px}.art canvas{height:clamp(146px,41vw,200px);object-fit:cover}
-aside section{padding:18px}.label{letter-spacing:1.45px}.badge{padding:4px 5px}dialog{padding:17px}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:radial-gradient(ellipse at top,#29324b,var(--bg) 65%);
+  color:var(--text);
+  font:16px/1.6 system-ui,sans-serif;
+  min-height:100vh;
 }
-@media(max-width:355px){.brand svg,.badge svg{display:none}nav .cta{font-size:13px;padding:7px}nav .muted{padding:5px}.brand{font-size:20px}}
+a {color:inherit;text-decoration:none}
+nav {
+  max-width:1150px;
+  margin:auto;
+  padding:22px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid #ffffff15;
+}
+.logo {
+  font-size:29px;
+  font-weight:850;
+  letter-spacing:-1px;
+}
+.logo span {color:var(--gold)}
+.navlinks {display:flex;gap:20px;align-items:center}
+.navlinks a:hover {color:var(--gold)}
+.container {max-width:1150px;margin:auto;padding:65px 22px}
+.hero {max-width:760px;margin:45px auto 75px;text-align:center}
+.eyebrow {
+  color:var(--gold);
+  text-transform:uppercase;
+  letter-spacing:3px;
+  font-size:12px;
+  font-weight:800;
+}
+h1 {
+  font-family:Georgia,serif;
+  font-size:clamp(44px,8vw,76px);
+  line-height:1.08;
+  margin:20px 0;
+}
+h1 span {color:var(--gold)}
+.hero p {
+  color:var(--muted);
+  font-size:18px;
+  max-width:620px;
+  margin:0 auto 30px;
+}
+.buttons {
+  display:flex;
+  justify-content:center;
+  gap:13px;
+  flex-wrap:wrap;
+}
+.btn {
+  display:inline-block;
+  padding:14px 23px;
+  border:1px solid var(--edge);
+  border-radius:10px;
+  font-weight:750;
+  transition:.2s;
+}
+.btn:hover {transform:translateY(-2px);border-color:var(--gold)}
+.primary {background:var(--gold);color:#291e10;border-color:var(--gold)}
+.section-title {text-align:center;margin-bottom:30px}
+.section-title h2 {font:32px Georgia,serif}
+.section-title p {color:var(--muted)}
+.grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:18px;
+}
+.card {
+  background:var(--card);
+  border:1px solid var(--edge);
+  border-radius:15px;
+  padding:25px;
+}
+.card .icon {font-size:32px}
+.card h3 {font-size:21px;margin:12px 0 8px}
+.card p {color:var(--muted);font-size:14px}
+.card a {color:var(--gold);font-weight:700}
+.status {
+  display:inline-block;
+  margin-top:12px;
+  font-size:11px;
+  color:var(--gold);
+  border:1px solid #776144;
+  border-radius:5px;
+  padding:3px 8px;
+}
+.bottom {
+  margin-top:70px;
+  text-align:center;
+  padding:35px 20px;
+  border-top:1px solid #ffffff15;
+  color:var(--muted);
+  font-size:13px;
+}
+@media(max-width:700px) {
+  .grid {grid-template-columns:1fr}
+  .container {padding:35px 17px}
+  .hero {margin:35px auto 55px}
+  .navlinks {gap:12px;font-size:13px}
+}
 </style>
 </head>
+
 <body>
-<header><nav aria-label="IronTale">
-<div class="brand"><svg viewBox="0 0 36 42" fill="currentColor" aria-hidden="true"><path d="M18 1 23 9 20 27H16L13 9Z"/><path d="M18 3V27" stroke="#98663a" stroke-width="2"/><path d="M7 21 18 26 29 21 28 26 18 30 8 26Z M17 29H19V38H17ZM15 38 18 35 21 38 18 41Z"/><path d="M2 12 9 8M34 12 27 8M4 17 10 14M32 17 26 14" stroke="currentColor" stroke-width="1.5"/></svg><div>Iron<span>Tale</span></div></div>
-<div class="row"><span class="mobile" id="mobile"></span><button class="muted" onclick="journal()" aria-label="Story journal"><span data-icon="book"></span><span class="jtext">Journal</span></button><button class="cta" onclick="workout()"><span data-icon="dumb"></span>Log workout</button></div>
-</nav></header>
-<main>
-<article class="card">
-<div class="art"><canvas id="land" width="480" height="175" role="img" aria-label="A red-cloaked adventurer and a golden fox overlooking a mountain fortress"></canvas><div class="where"><span data-icon="pin"></span><span id="place"></span></div></div>
-<div id="scene" aria-live="polite"></div>
-</article>
-<aside><section class="card" id="hero"></section><section class="card" id="training"></section></aside>
+<nav>
+  <a class="logo" href="./">Iron<span>Tale</span></a>
+  <div class="navlinks">
+    <a href="./story.html">Stories</a>
+    <a href="./account.html">My Hero</a>
+  </div>
+</nav>
+
+<main class="container">
+
+<section class="hero">
+  <div class="eyebrow">Your real life. Your legend.</div>
+  <h1>Become stronger.<br><span>Become legendary.</span></h1>
+  <p>
+    IronTale is an evolving fantasy RPG where your real-world
+    achievements help shape your hero, unlock abilities
+    and influence your adventures.
+  </p>
+  <div class="buttons">
+    <a class="btn primary" href="./account.html">Enter Adventurer's Hall</a>
+    <a class="btn" href="./story.html">Explore the Story</a>
+  </div>
+</section>
+
+<section>
+  <div class="section-title">
+    <h2>Your journey begins here</h2>
+    <p>Three pillars of the IronTale experience.</p>
+  </div>
+
+  <div class="grid">
+    <article class="card">
+      <div class="icon">⚔️</div>
+      <h3>Your Hero</h3>
+      <p>
+        Create your character, choose a class,
+        develop attributes and build your own identity.
+      </p>
+      <a href="./account.html">Manage your hero →</a>
+    </article>
+
+    <article class="card">
+      <div class="icon">🏋️</div>
+      <h3>Real-world Training</h3>
+      <p>
+        Connect your real-world fitness journey
+        to your character's progression.
+      </p>
+      <span class="status">IN DEVELOPMENT</span>
+    </article>
+
+    <article class="card">
+      <div class="icon">🐉</div>
+      <h3>Adventure</h3>
+      <p>
+        Explore fantasy worlds, face encounters,
+        develop abilities and shape your story.
+      </p>
+      <a href="./story.html">Explore the demo →</a>
+    </article>
+  </div>
+</section>
+
+<section style="margin-top:65px">
+  <div class="card" style="text-align:center;padding:40px 20px">
+    <div class="eyebrow">The adventure awaits</div>
+    <h2 style="font:32px Georgia,serif;margin:12px">
+      Every legend starts somewhere.
+    </h2>
+    <p style="color:var(--muted);margin-bottom:22px">
+      Create your adventurer and begin your journey.
+    </p>
+    <a class="btn primary" href="./account.html">
+      Create Your Account
+    </a>
+  </div>
+</section>
+
 </main>
-<footer id="storage"></footer>
-<dialog id="modal" aria-labelledby="dlgtitle"></dialog>
-<div id="toast" role="status"></div>
-<script>
 
-const $=id=>document.getElementById(id);
-const paths={
-book:'M12 6C9 3 5 3 2 4v15c4-1 7-1 10 2 3-3 6-3 10-2V4c-3-1-7-1-10 2v15',
-dumb:'M6 6v12M3 9v6M18 6v12M21 9v6M6 12h12M1 12h2M21 12h2',
-pin:'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
-lock:'M5 11h14v10H5ZM8 11V7a4 4 0 0 1 8 0v4M12 15v2',
-check:'m4 12 5 5L20 6',
-pen:'m4 16 12-12 4 4L8 20l-5 1ZM14 6l4 4',
-paw:'M9 13q3-5 6 0l3 4q2 5-4 4l-2-1-2 1q-6 1-4-4ZM7 6a2 3 0 1 0 0-.1M14 5a2 3 0 1 0 0-.1M4 12a1.5 2 0 1 0 0-.1M21 12a1.5 2 0 1 0 0-.1',
-compass:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM16 8l-2 6-6 2 2-6Z',
-close:'m6 6 12 12M18 6 6 18',
-plus:'M12 5v14M5 12h14',
-trash:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7'
-};
-function icon(n){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[n]}"/></svg>`}
-document.querySelectorAll('[data-icon]').forEach(x=>x.innerHTML=icon(x.dataset.icon));
-const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const dateKey=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-const pretty=d=>new Date(d+'T12:00:00').toLocaleDateString('en',{month:'short',day:'numeric',year:'numeric'});
-let state={name:'Ray',logs:[],moves:[],books:[]},persistent=true;
-try{
- const old=JSON.parse(localStorage.getItem('irontale-v1'));
- if(old&&Array.isArray(old.logs)&&Array.isArray(old.moves)&&Array.isArray(old.books))state=old;
-}catch(e){persistent=false}
-function save(){
- try{localStorage.setItem('irontale-v1',JSON.stringify(state))}catch(e){persistent=false}
- $('storage').textContent=persistent?'Progress saved in this browser only · Workouts logged manually':'Progress in memory only · Browser storage is unavailable';
-}
-const strength=()=>5+new Set(state.logs.map(x=>x.date)).size;
-const gates=[6,6,7,8];
-const titles=['The Floodgate','The Borrowed Years','The Bell Keeper','One Last Stroke'];
-const spots=['GREYHOLLOW PASS','THE STARLESS RAVINE','TIDEBELL TOWER','THE MIDNIGHT SPIRE','THE NEW DAWN'];
-const romans=['I','II','III','IV'];
-function chapter(i){
-return [
-{body:'Auri presses her nose against the iron bars. Beyond them, a boy is waist-deep in rising water. Around his wrist is the bracelet you lost ten years ago.',choices:[
-['Lift the gate and rescue the boy','You plant your feet and raise the iron gate. The boy crawls out, then doubles back for two smaller children. You hold it until all three are safe.'],
-['Send Auri through with a rope','Auri squeezes between the bars, rope in her teeth. The boy loops it around a loose bar. One pull frees him. He hands you a little silver key.'],
-['Open the abandoned spillway','The water drains into a forgotten channel. The boy slips through a gap at the bottom. In the exposed stone, someone has carved tomorrow’s date.']
-]},
-{body:`“My name is ${state.name}, too,” the boy says, in a voice you remember from childhood. “Last time that bell rang, I lost ten years. Tonight it takes the whole town.”\n\nAcross the ravine, a tower begins to glow.`,choices:[
-['Carry him across the broken bridge','You catch a hanging chain and swing across with the boy on your back. You reach the tower before the watchmen can seal the doors.'],
-['Trust Auri to find a hidden path','Auri leads you through a tunnel beneath the bridge. Inside, thousands of names have been scratched into the walls. One of them is yours.'],
-['Borrow the ferryman’s boat','The ferryman takes one look at the boy and waves you aboard. “I remember carrying you the first time,” he whispers.']
-]},
-{body:'The bell keeper feeds a glowing thread into a dying flame.\n\n“Those stolen years hold back the sea,” she says. Through the window, a wave hangs motionless above the rooftops. “Find me another way.”',choices:[
-['Force the ancient sea doors shut','The great stone doors grind together under your shoulders. The sea crashes against them. For the first time in a century, the town has a wall of its own.'],
-['Lead the villagers to high ground','The villagers carry their sleeping children into the hills. The sea swallows their empty streets, but every family makes it out.'],
-['Divert the tide into the old quarry','You and the keeper turn the bronze wheels beneath the tower. The wave pours into the abandoned quarry, leaving a blue lake where the mines once stood.']
-]},
-{body:'At the first stroke of midnight, the boy’s fingers turn to mist.\n\n“I’m the ten years you lost,” he says. “If you remember me, what happens to me?”\n\nThe bell swings toward its final stroke.',choices:[
-['Tear the bell from its frame','You wrench the bell free and lower it to the stones. Thousands of glowing threads unravel. The boy takes a breath. He is finally real, and both of you get to live.'],
-['Ring the bell backwards','You reverse the swing. A decade of memories rushes back into you. The boy smiles and dissolves into warm light. You remember every day you spent as him.'],
-['Silence the bell with your bracelet','You wedge the bracelet between the bronze and its striker. Silence falls. The boy stays beside you, a brother with a future of his own.']
-]}
-][i]}
-function ending(){
-const m=state.moves;
-const lines=[
-['Years later, the three children return to build a new gate, one that can always be opened from inside.','The silver key fits a door beneath the tower. Beyond it waits a library of forgotten lives.','Tomorrow arrives. The date in the spillway has changed to a single word. Free.'],
-['The watchmen name you guardian of the rebuilt crossing.','In the tunnel, every stolen name slowly disappears from the stone.','The ferryman waits at the bank, smiling as if this is the ending he hoped for.'],
-['Behind the sea doors, the city lights its lanterns again.','On the hill, the villagers lay the first stones of a new town.','The old quarry becomes a lake where children learn to sail.']
-];
-return [lines[2][m[2].id],lines[1][m[1].id],'Auri curls up beside you as the sun climbs over the mountains. For the first time, the morning belongs entirely to you.',lines[0][m[0].id]].filter(Boolean).join('\n\n')
-}
-function render(){
-save();
-let i=state.moves.length,p=strength(),done=i===4,c=done?null:chapter(i),last=state.moves.at(-1);
-$('mobile').textContent=p+' STR';
-$('place').textContent=spots[i];
-$('scene').innerHTML=`<div class="between"><div class="label">${done?'Epilogue':'Chapter '+romans[i]} &nbsp;·&nbsp; The Tide Bell</div>${i?'<button class="muted undo" onclick="undo()">Undo</button>':''}</div>
-<h1>${done?['Two Dawns','A Life Remembered','The Unbroken Thread','Your Own Legend'][last.id]:titles[i]}</h1>
-${last?`<blockquote>${esc(last.result)}</blockquote>`:''}
-<p class="prose">${esc(done?ending():c.body)}</p>
-${done?`<div class="divider label">Adventure complete</div><div class="choices"><button class="cta" onclick="journal()">Read your story</button><button class="secondary" onclick="replay()">Save ending and play again</button></div>`:`<div class="divider label">What do you do?</div><div class="choices">${c.choices.map((x,j)=>{
-let locked=j===0&&p<gates[i];
-return `<button class="choice ${j===0?(locked?'locked':'open'):''}" onclick="choose(${j})">${icon(['dumb','paw','compass'][j])}<span>${esc(x[0])}</span>${j===0?`<span class="badge">${icon(locked?'lock':'check')}${gates[i]} STR</span>`:''}</button>`
-}).join('')}</div><button class="full muted" onclick="writeMove()">${icon('pen')} Write your own action</button>`}`;
-let goal=done?p:gates[i];
-$('hero').innerHTML=`<div class="between"><div class="row"><div class="avatar"><canvas id="face" width="32" height="32"></canvas></div><div><h2>${esc(state.name)}</h2><div class="small">Dawn Warden</div></div></div><button class="muted" aria-label="Rename hero" onclick="renameHero()">${icon('pen')}</button></div>
-<hr><div class="between"><div class="row"><span class="gold">${icon('dumb')}</span><strong>Strength</strong></div><div class="score">${p}</div></div>
-<div class="meter"><i style="width:${Math.min(100,p/goal*100)}%"></i></div>
-<div class="between small"><span>${done?'Adventure complete':p>=goal?'Strength check passed':'Next strength check'}</span><span class="gold">${p} / ${goal}</span></div>
-<div class="unlock"><div class="label">${done?'Your legend':p>=goal?'Unlocked':'Next unlock'}</div><p>${done?'The Tide Bell':esc(c.choices[0][0])}</p><div class="small ${p>=goal?'green':''}">${done?'All four chapters finished':p>=goal?'Available in this chapter':`${goal-p} more training day${goal-p===1?'':'s'} needed`}</div></div>
-<p class="small">Your first workout each day grants <span class="gold">+1 Strength</span>. Rest days never reduce your stats.</p>`;
-const days=Array.from({length:7},(_,j)=>{let d=new Date();d.setDate(d.getDate()-6+j);return d});
-const logs=sortedLogs();
-$('training').innerHTML=`<div class="between"><h3>Training log</h3><button class="muted" onclick="workout()" aria-label="Add workout">${icon('plus')}</button></div><div class="week">${days.map(d=>{
-const yes=logs.some(l=>l.date===dateKey(d));return `<div>${d.toLocaleDateString('en',{weekday:'short'}).slice(0,2)}<i class="${yes?'done':''} ${dateKey(d)===dateKey()?'today':''}">${yes?'✓':d.getDate()}</i></div>`
-}).join('')}</div><hr>
-${logs.length?logs.slice(0,3).map(l=>`<div class="item"><strong>${esc(l.type)}</strong><div class="small">${pretty(l.date)}${l.note?' · '+esc(l.note):''}</div></div>`).join(''):'<p class="small">Log a workout you’ve completed to power up your hero.</p>'}
-<button class="secondary full" onclick="${logs.length?'historyLog()':'workout()'}">${logs.length?'View all workouts ('+logs.length+')':'Log first workout'}</button>`;
-paint(i);portrait()
-}
-function sortedLogs(){return [...state.logs].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id)}
-function show(title,body){
-$('modal').innerHTML=`<div class="between"><h2 id="dlgtitle">${title}</h2><button class="muted" aria-label="Close" onclick="closeModal()">${icon('close')}</button></div>${body}`;
-if(!$('modal').open)$('modal').showModal();
-$('modal').scrollTop=0;
-}
-function closeModal(){$('modal').close()}
-let toastTimer;
-function toast(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3000)}
-function workout(locked=false){
-show('Log a workout',`<p class="small">${locked?`This action requires ${gates[state.moves.length]} Strength. You have ${strength()}. `:''}Record a workout you’ve completed.</p>
-<form id="workForm"><label for="kind">Activity</label><select id="kind">${['Weightlifting','Bodyweight training','Running','Walking','Swimming','Martial arts','Cycling','Other activity'].map(t=>`<option>${t}</option>`).join('')}</select>
-<label for="day">Workout date</label><input id="day" type="date" value="${dateKey()}" max="${dateKey()}" required>
-<label for="detail">Workout details (optional)</label><input id="detail" maxlength="120" placeholder="e.g. Upper body, 40 minutes">
-<div id="reward" class="notice" aria-live="polite"></div><button class="cta full">Save workout</button></form>`);
-function reward(){$('reward').textContent=state.logs.some(l=>l.date===$('day').value)?'You already earned Strength for this date. This session will still be recorded.':`+1 Strength  ·  ${strength()} → ${strength()+1}`}
-$('day').onchange=reward;reward();
-$('workForm').onsubmit=e=>{
-e.preventDefault();let d=$('day').value;if(!d||d>dateKey())return;
-let before=strength();state.logs.push({id:Date.now(),date:d,type:$('kind').value,note:$('detail').value.trim()});closeModal();render();
-toast(strength()>before?'Workout saved! +1 Strength · '+strength()+' STR':'Workout added to your log')
-}
-}
-function historyLog(){
-show('Training history',`<p class="small">${state.logs.length} workouts · ${strength()-5} Strength earned</p>
-${sortedLogs().map(l=>`<div class="between item"><div><strong>${esc(l.type)}</strong><div class="small">${pretty(l.date)} · ${esc(l.note||'Completed')}</div></div><button style="color:#eda09a" onclick="removeLog(${Number(l.id)})" aria-label="Remove workout">${icon('trash')}</button></div>`).join('')}
-<button class="cta full" onclick="workout()">Add workout</button>`)
-}
-function removeLog(id){
-const l=state.logs.find(x=>x.id===id);if(!l)return;
-show('Remove workout?',`<p class="small">Remove ${esc(l.type)} from ${pretty(l.date)}? Strength will be recalculated. Your previous story choices will stay in the journal.</p><div class="row full"><button class="secondary" onclick="historyLog()">Cancel</button><button id="remove" class="cta">Remove</button></div>`);
-$('remove').onclick=()=>{state.logs=state.logs.filter(x=>x.id!==id);render();historyLog()}
-}
-function renameHero(){
-show('Name your hero',`<form id="nameForm"><label for="heroName">Character name</label><input id="heroName" value="${esc(state.name)}" required maxlength="20"><button class="cta full">Save name</button></form>`);
-$('nameForm').onsubmit=e=>{e.preventDefault();const n=$('heroName').value.trim();if(n){state.name=n;closeModal();render()}}
-}
-function advance(id,action,result){
-let i=state.moves.length;if(i>=4)return;
-state.moves.push({id,title:titles[i],body:chapter(i).body,action,result,power:strength()});
-render();window.scrollTo(0,0)
-}
-function choose(j){let i=state.moves.length;if(i>=4)return;if(j===0&&strength()<gates[i])return workout(true);advance(j,...chapter(i).choices[j])}
-function undo(){if(state.moves.length){state.moves.pop();render();toast('Last story choice undone')}}
-async function writeMove(){
-let i=state.moves.length,c=chapter(i);
-show('Write your own action',`<p class="small">Your passage will become part of the journal.</p>
-<form id="moveForm"><label for="act">What do you do?</label><textarea id="act" placeholder="I ask Auri to distract the guards…" maxlength="400" required></textarea>
-<label for="outcome">What happens next?</label><textarea id="outcome" maxlength="1400" placeholder="Describe the outcome of your action…" required></textarea>
-<p class="small">${['Finish with the boy safe outside the gate.','Finish with your arrival at the bell tower.','Describe how you protect the townspeople from the sea.','Decide the fate of the bell and the boy.'][i]}</p>
-<div id="aiStatus" class="small full">Checking for an on-device AI narrator…</div>
-<button type="button" id="draft" class="secondary full" style="display:none">Draft outcome with AI</button>
-<button class="cta full">Continue the adventure</button></form>`);
-const form=$('moveForm'),act=$('act'),out=$('outcome'),status=$('aiStatus'),draft=$('draft');
-form.onsubmit=e=>{e.preventDefault();if(act.value.trim()&&out.value.trim()){closeModal();advance(3,act.value.trim(),out.value.trim())}};
-try{
-if(!globalThis.LanguageModel||await LanguageModel.availability()!=='available')throw Error();
-status.textContent='On-device AI narrator available. You can edit its draft.';
-draft.style.display='flex';
-draft.onclick=async()=>{
-if(!act.value.trim()){act.focus();return}
-draft.disabled=true;draft.textContent='Writing…';let session;
-try{
-session=await LanguageModel.create();
-const r=await session.prompt(`Write a vivid second-person fantasy outcome in English, maximum 65 words. Hero ${state.name}, Strength ${strength()}, companion Auri is a silent golden fox. Scene: ${c.body}. Action: ${act.value}. End with ${['the boy rescued','arrival at the bell tower','the townspeople safe from the sea','the fate of the boy and bell resolved'][i]}. Do not change stats. Return only story prose.`);
-out.value=r.slice(0,1400)
-}catch(e){status.textContent='AI could not draft this passage. You can write it yourself.'}
-finally{if(session)session.destroy();draft.disabled=false;draft.textContent='Draft outcome with AI'}
-}
-}catch(e){status.textContent='Manual storytelling mode. On-device AI is unavailable in this browser.'}
-}
-function bookMarkup(moves,end){
-return `<div class="book">${moves.map((m,i)=>`<h3>${romans[i]} · ${esc(m.title)}</h3><p>${esc(m.body)}</p><div class="green item">${esc(m.action)} · ${Number(m.power)} STR</div><p>${esc(m.result)}</p>`).join('')}${end?`<h3>Epilogue</h3><p>${esc(end)}</p>`:''}</div>`
-}
-function journal(){
-show('Story journal',`<div class="label full">The Tide Bell · ${state.moves.length}/4</div>${state.moves.length?bookMarkup(state.moves,state.moves.length===4?ending():''):'<p class="small full">Your story begins at the floodgate. Make your first decision to record it here.</p>'}
-${state.books.length?'<hr><h3>Previous endings</h3>'+state.books.map((b,i)=>`<details><summary>Adventure ${i+1} · ${esc(b.name)}</summary>${bookMarkup(b.moves,b.end)}</details>`).join(''):''}
-<button class="secondary full" onclick="closeModal()">Back to adventure</button>`)
-}
-function replay(){if(state.moves.length!==4)return;state.books.push({name:state.name,moves:state.moves,end:ending()});state.moves=[];render();toast('Ending saved · Strength retained');window.scrollTo(0,0)}
+<footer class="bottom">
+  IronTale © 2026 · Forge your own legend.
+</footer>
 
-function portrait(){
-let c=$('face').getContext('2d');
-function r(x,y,w,h,f){c.fillStyle=f;c.fillRect(x,y,w,h)}
-r(0,0,32,32,'#34354b');r(0,22,32,10,'#252a40');
-r(6,7,20,22,'#141927');r(9,4,14,3,'#171e31');r(12,2,8,2,'#202b40');
-r(8,7,16,4,'#4b5267');r(10,5,12,2,'#788099');r(7,10,3,10,'#3e485f');
-r(11,11,12,12,'#ba7755');r(12,12,10,8,'#e7ad77');r(12,12,3,4,'#75423a');
-r(10,8,13,4,'#262439');r(12,10,5,4,'#262439');r(18,10,3,3,'#262439');
-r(13,15,2,2,'#302939');r(20,15,2,2,'#302939');r(18,18,2,1,'#9b6347');
-r(8,21,18,5,'#9e3b38');r(11,22,13,2,'#e06140');r(5,25,22,7,'#293246');r(3,27,8,5,'#777e91');
-r(7,25,6,3,'#b9b0a2');r(12,25,8,7,'#7b302e');r(17,25,3,3,'#f1c66d')
-}
-function paint(stage){
-let c=$('land').getContext('2d'),seed=82;
-function rand(){seed=seed*16807%2147483647;return seed/2147483647}
-function rect(x,y,w,h,col){c.fillStyle=col;c.fillRect(Math.floor(x),Math.floor(y),Math.ceil(w),Math.ceil(h))}
-function poly(a,col){c.fillStyle=col;c.beginPath();a.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill()}
-let palettes=[['#272947','#80557a','#ef8966','#ffcc80'],['#162545','#4e5378','#ae7687','#ffb679'],['#131831','#3e3b66','#89638b','#ed9877'],['#101932','#242954','#51477b','#ad7090'],['#334b6d','#9d8094','#efa177','#ffdc95']];
-let pal=palettes[stage],g=c.createLinearGradient(0,0,0,114);
-pal.forEach((v,i)=>g.addColorStop(i/3,v));rect(0,0,480,175,g);
-for(let i=0;i<95;i++){let x=rand()*480,y=rand()*58;rect(x,y,rand()>.9?2:1,1,'#fceacf88')}
-let sx=243+stage*5,sy=stage===3?36:62-stage*4;
-for(let j=45;j>=23;j-=4){c.fillStyle='#ffd27a0b';c.beginPath();c.arc(sx,sy,j,0,Math.PI*2);c.fill()}
-for(let y=-22;y<=22;y++){let w=Math.sqrt(484-y*y);rect(sx-w,sy+y,w*2,1,stage===3?'#e9def1':'#ffe3a0')}
-for(let i=0;i<23;i++){
-let x=rand()*500-30,y=rand()*66+12,w=rand()*55+12;
-rect(x,y,w,2,'#f6ac9455');rect(x+10,y-2,w*.55,2,'#f6ac9438');rect(x-6,y+3,w*1.2,1,'#fcd59d45')}
-function mountains(base,h,col,light){
-let x=-36;
-while(x<480){let w=32+rand()*55,px=x+w*.55,py=base-rand()*h-10+Math.max(0,23-Math.abs(242-px)*.45);
-poly([[x,base],[px-9,py+9],[px,py],[px+9,py+12],[x+w,base]],col);
-poly([[px,py],[px+9,py+12],[x+w,base],[px+6,base-9],[px+3,py+15],[px-3,py+11]],light);
-x+=w*.6}
-rect(0,base,480,175-base,col)
-}
-mountains(111,53,'#73607d','#8d6c82');
-mountains(126,51,'#494765','#5e526e');
-mountains(142,38,'#303650','#41415d');
-let lake=c.createLinearGradient(0,118,0,175);lake.addColorStop(0,'#776782');lake.addColorStop(1,'#19243e');
-rect(128,118,280,57,lake);
-for(let i=0;i<110;i++){let y=rand()*53+120;rect(140+rand()*240,y,2+rand()*16,1,'#a49bb133');rect(sx+(rand()-.5)*(y-105)*1.9,y,rand()*10,1,'#ffc58355')}
-poly([[278,120],[306,104],[333,91],[388,87],[407,105],[480,99],[480,175],[364,175],[329,137]],'#242a40');
-function tower(x,y,w,h){
-rect(x,y,w,h,'#24263b');rect(x+2,y,w*.29,h,'#3a354b');
-poly([[x-4,y+1],[x+w/2,y-w*1.25],[x+w+4,y+1]],'#1a2036');
-poly([[x-4,y+1],[x+w/2,y-w*1.25],[x+w/2-1,y+1]],'#45304a');
-rect(x+w/2,y-w*1.25-9,1,10,'#1b2038');
-poly([[x+w/2+1,y-w*1.25-9],[x+w/2+12,y-w*1.25-6],[x+w/2+1,y-w*1.25-3]],'#e45443');
-for(let a=4;a<h-3;a+=10)for(let b=3;b<w-1;b+=6)rect(x+b,y+a,2,4,rand()>.42?'#f5be70':'#131b31')
-}
-rect(317,78,88,29,'#26283d');
-for(let i=0;i<15;i++)rect(317+i*6,74,4,5,'#282b41');
-tower(325,63,13,41);tower(350,43,20,61);tower(373,62,15,43);tower(392,70,11,37);tower(339,74,12,34);
-rect(355,89,12,19,'#e4a061');rect(357,92,8,16,'#211f34');
-for(let i=0;i<6;i++){
-let x=152+i*31;rect(x,104,32,5,'#39324a');rect(x,108,5,18,'#39324a');
-poly([[x,108],[x+14,108],[x+5,116]],'#39324a');
-poly([[x+31,108],[x+17,108],[x+31,118]],'#39324a');
-rect(x,100,2,5,'#2e2c44');rect(x,99,2,2,'#ffce84')
-}
-function tree(x,y,h,col){
-rect(x-1,y-h,2,h,col);
-for(let j=0;j<4;j++){
-let yy=y-h+j*h*.18,w=h*(.11+j*.034);
-poly([[x,yy],[x-w,yy+h*.38],[x-2,yy+h*.33],[x,yy+h*.4],[x+w,yy+h*.38]],col)
-}}
-for(let i=0;i<40;i++)tree(rand()*162,115+rand()*25,12+rand()*45,'#222c42');
-for(let i=0;i<30;i++)tree(400+rand()*90,115+rand()*28,15+rand()*48,'#1c263c');
-poly([[0,114],[43,122],[80,126],[127,130],[162,128],[189,135],[197,143],[176,151],[203,175],[0,175]],'#131c2d');
-poly([[0,114],[53,120],[104,126],[163,126],[190,136],[153,134],[95,132],[0,126]],'#464050');
-poly([[480,115],[427,118],[390,134],[354,153],[313,175],[480,175]],'#111c2c');
-for(let i=0;i<15;i++)tree(395+rand()*96,150+rand()*34,20+rand()*75,'#111a2a');
-tree(12,147,114,'#101929');tree(43,134,77,'#111b2d');tree(468,146,124,'#101929');
-for(let i=0;i<50;i++)rect(rand()*180,135+rand()*40,rand()*6,1,'#5c506055');
-let x=119,y=127;
-rect(x-5,y-13,4,14,'#101828');rect(x+3,y-13,4,14,'#101828');
-rect(x-7,y,7,2,'#080f1d');rect(x+3,y,8,2,'#080f1d');
-rect(x-6,y-29,13,19,'#17233a');rect(x+4,y-27,4,11,'#ad9f8a');
-rect(x-6,y-35,12,10,'#141d30');rect(x-4,y-38,9,4,'#25283a');rect(x+5,y-34,2,6,'#efa964');
-poly([[x-6,y-28],[x+3,y-25],[x-4,y-2],[x-15,y-7],[x-31,y-4],[x-23,y-12],[x-17,y-23]],'#a83436');
-poly([[x-6,y-28],[x+3,y-25],[x-18,y-19],[x-32,y-20],[x-19,y-24]],'#ed6941');
-poly([[x-6,y-22],[x-16,y-9],[x-25,y-7],[x-15,y-15]],'#d74c37');
-rect(x-7,y-29,14,4,'#e0643f');rect(x+6,y-20,5,4,'#262b42');
-poly([[x+9,y-18],[x+12,y-19],[x+22,y+1],[x+19,y-1]],'#d7d7cf');rect(x+7,y-17,9,2,'#e7b66c');
-let a=151,b=129;
-poly([[a-4,b-2],[a-11,b-3],[a-15,b-11],[a-9,b-8],[a-4,b-7]],'#dc792d');
-poly([[a-15,b-11],[a-10,b-9],[a-12,b-5]],'#ffe0a3');
-rect(a-5,b-9,9,9,'#e59c40');rect(a-3,b-14,10,8,'#ffbd54');
-poly([[a-3,b-13],[a-3,b-19],[a+1,b-14],[a+6,b-19],[a+7,b-11]],'#eda03c');
-rect(a+4,b-12,2,2,'#302434');rect(a+5,b-9,4,2,'#ffe0a2');rect(a+2,b-6,2,6,'#ffe0a2');
-for(let j=0;j<5;j++){let x=185+j*11,y=48+Math.sin(j)*5;poly([[x,y],[x+4,y+1],[x+8,y-2],[x+4,y+3]],'#37324e')}
-}
-render()
-
-</script>
 </body>
 </html>
